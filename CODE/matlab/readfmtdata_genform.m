@@ -21,7 +21,7 @@ function D = readfmtdata_genform(WO,P,N,F)
 %
 %	Author: François Beauducel, WEBOBS/IPGP
 %	Created: 2024-07-03, in Surabaya (Indonesia)
-%	Updated: 2026-08-11
+%	Updated: 2026-11-29
 
 fn = upper(F.raw{1});
 tn = lower(fn);
@@ -103,7 +103,7 @@ for i = 1:length(k)
         fml = regexprep(fml,'mean\(([^)]*)','rmean([$1],2'); % mean (ignore NaN)
         fml = regexprep(fml,'std\(([^)]*)','rstd([$1],2'); % std (ignore NaN)
         if startdate
-            fml = regexprep(fml,'DURATION','diff(t,[],2)'); % DURATION (in days)
+            fml = regexprep(fml,'DURATION','-diff(t,[],2)'); % DURATION (in days)
         else
             fml = regexprep(fml,'DURATION','[0;diff(t)]'); % without startdate DURATION is differential time
         end
