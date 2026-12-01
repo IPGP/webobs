@@ -169,13 +169,13 @@ map (push(@reqlist,$_), qx(find $WEBOBS{ROOT_OUTR} -type d -mindepth 1 -maxdepth
 chomp(@reqlist);
 my $i = 1;
 for (0..$#reqlist) {
-    my $date1 = qx(grep "^DATE1|" $reqlist[$_]/REQUEST.rc | sed -e "s/DATE1|//");
-    my $date2 = qx(grep "^DATE2|" $reqlist[$_]/REQUEST.rc | sed -e "s/DATE2|//");
+    my $date1 = qx(grep -a "^DATE1|" $reqlist[$_]/REQUEST.rc | sed -e "s/DATE1|//");
+    my $date2 = qx(grep -a "^DATE2|" $reqlist[$_]/REQUEST.rc | sed -e "s/DATE2|//");
     chomp($date1);
     chomp($date2);
     my $date12 = $date1."_".$date2;
     $date12 =~ s/[-: ]//g;
-    $reqdates{sprintf("%02d",$_)."_".$date12} = "$date1 to $date2";
+    $reqdates{sprintf("%02d",$_)."_".$date12} = "$date1 to $date2" if ($date1 ne "" && $date2 ne "");
 }
 
 # ---- passed all checkings above ...
