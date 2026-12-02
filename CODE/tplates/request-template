@@ -1,6 +1,6 @@
 =key|value
 # template for proc request parameters (default values)
-# updated: 2023-07-19
+# updated: 2026-12-01
 DATE1|
 DATE2|
 TZ|0
@@ -15,6 +15,7 @@ PDFOUTPUT|YES
 SVGOUTPUT|NO
 EXPORTS|YES
 ANONYMOUS|NO
+TIMESTAMP|NO
 DEBUG|YES
 COPYRIGHT|
 LOGO|

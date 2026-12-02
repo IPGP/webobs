@@ -1745,44 +1745,47 @@ msgstr "Année courante"
 msgid "Output parameters"
 msgstr "Paramètres"
 
-msgid "Date format"
-msgstr "Format de dates"
+msgid "Date format:"
+msgstr "Format de dates :"
 
-msgid "Cumulate"
-msgstr "Cumul"
+msgid "Cumulate:"
+msgstr "Cumul :"
 
 msgid "days"
 msgstr "jours"
 
-msgid "Decimate"
-msgstr "Décimation"
+msgid "Decimate:"
+msgstr "Décimation :"
 
-msgid "Marker size"
-msgstr "Taille des marqueurs"
+msgid "Marker size:"
+msgstr "Taille des marqueurs :"
 
-msgid "Line width"
-msgstr "Épaisseur des lignes"
+msgid "Line width:"
+msgstr "Épaisseur des lignes :"
 
-msgid "Grid"
-msgstr "Grid"
+msgid "Grid:"
+msgstr "Grid :"
 
-msgid "PPI"
-msgstr "Résolution PPI"
+msgid "PPI:"
+msgstr "Résolution PPI :"
 
-msgid "PDF"
-msgstr "Export PDF"
+msgid "PDF:"
+msgstr "Export PDF :"
 
-msgid "SVG"
-msgstr "Export SVG"
+msgid "SVG:"
+msgstr "Export SVG :"
 
-msgid "Data exports"
-msgstr "Export de données"
+msgid "Data exports:"
+msgstr "Export de données :"
 
-msgid "Anonymous"
-msgstr "Anonyme"
+msgid "Anonymous:"
+msgstr "Anonyme :"
 
-msgid "Verbose logs"
-msgstr "Logs détaillés"
+msgid "Timestamp:"
+msgstr "Horodatage :"
+
+msgid "Verbose logs:"
+msgstr "Logs détaillés :"
 
 # ---- showREQ.pl
 

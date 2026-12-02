@@ -403,64 +403,68 @@ print "<TR>";
 print "<TD style=\"border:0\">";
 
 #    TZ|
-print "<label style=\"width:80px\" for=\"timezone\">$__{'TZ (+/-H)'}:</label>";
+print "<label style=\"width:90px\" for=\"timezone\">$__{'TZ (+/-H):'}</label>";
 print "<input id=\"timezone\" name=\"timezone\" size=\"5\" value=\"$REQDFLT{TZ}\"><BR>&nbsp;<BR>";
 
 #    DATESTR|
-print "<label style=\"width:80px\" for=\"datestr\">$__{'Date format'}:</label>";
+print "<label style=\"width:90px\" for=\"datestr\">$__{'Date format:'}</label>";
 print "<select id=\"datestr\" name=\"datestr\" size=\"1\">";
 for (keys(%datestr)) { print "<OPTION".(($_ eq "-1")?" selected":"")." value=\"$_\">$datestr{$_}</OPTION>" };
 print "</select><BR>&nbsp;<BR>";
 
 #    CUMULATE|
-print "<label style=\"width:80px\" for=\"cumulate\">$__{'Cumulate'}:</label>";
+print "<label style=\"width:90px\" for=\"cumulate\">$__{'Cumulate:'}</label>";
 print "<input id=\"cumulate\" name=\"cumulate\" size=\"5\" value=\"$REQDFLT{CUMULATE}\"> $__{'days'}<BR>&nbsp;<BR>";
 
 #    DECIMATE|
-print "<label style=\"width:80px\" for=\"decimate\">$__{'Decimate'}:</label>";
+print "<label style=\"width:90px\" for=\"decimate\">$__{'Decimate:'}</label>";
 print "1/<input id=\"decimate\" name=\"decimate\" size=\"5\" value=\"$REQDFLT{DECIMATE}\"><BR>&nbsp;<BR>";
 
 #    MARKERSIZE|
-print "<label style=\"width:80px\" for=\"markersize\">$__{'Marker size'}:</label>";
+print "<label style=\"width:90px\" for=\"markersize\">$__{'Marker size:'}</label>";
 print "<select id=\"markersize\" name=\"markersize\" size=\"1\">";
 for (@marks) { print "<OPTION".(($_ eq $REQDFLT{MARKERSIZE})?" selected":"")." value=\"$_\">$_ pt</OPTION>" };
 print "</select><BR>&nbsp;<BR>";
 
 #    LINEWIDTH|
-print "<label style=\"width:80px\" for=\"linewidth\">$__{'Line width'}:</label>";
+print "<label style=\"width:90px\" for=\"linewidth\">$__{'Line width:'}</label>";
 print "<select id=\"linewidth\" name=\"linewidth\" size=\"1\">";
 for (@linew) { print "<OPTION".(($_ eq $REQDFLT{LINEWIDTH})?" selected":"")." value=\"$_\">$_ pt</OPTION>" };
 print "</select><BR>&nbsp;<BR>";
 
 #    PLOTGRID|
-print "<label style=\"width:80px\" for=\"gridon\">$__{'Grid'}:</label>";
+print "<label style=\"width:90px\" for=\"gridon\">$__{'Grid:'}</label>";
 print "<input id=\"gridon\" name=\"gridon\" type=\"checkbox\" value=\"1\"".(isok($REQDFLT{PLOTGRID}) ? " checked":"")."><BR>&nbsp;<BR>";
 print "</TD><TD style=\"border:0\">";
 
 #    PPI|
-print "<label style=\"width:80px\" for=\"ppi\">$__{'PPI'}:</label>";
+print "<label style=\"width:90px\" for=\"ppi\">$__{'PPI:'}</label>";
 print "<select id=\"ppi\" name=\"ppi\" size=\"1\">";
 for (@ppis) { print "<OPTION".(($_ eq $REQDFLT{PPI})?" selected":"")." value=\"$_\">$_</OPTION>" };
 print "</select><BR>&nbsp;<BR>";
 
 #    PDFOUTPUT|
-print "<label style=\"width:80px\" for=\"pdfoutput\">$__{'PDF'}:</label>";
+print "<label style=\"width:90px\" for=\"pdfoutput\">$__{'PDF:'}</label>";
 print "<input id=\"pdfoutput\" name=\"pdfoutput\" type=\"checkbox\" value=\"1\"".(isok($REQDFLT{PDFOUTPUT}) ? " checked":"")."><BR>&nbsp;<BR>";
 
 #    SVGOUTPUT|
-print "<label style=\"width:80px\" for=\"svgoutput\">$__{'SVG'}:</label>";
+print "<label style=\"width:90px\" for=\"svgoutput\">$__{'SVG:'}</label>";
 print "<input id=\"svgoutput\" name=\"svgoutput\" type=\"checkbox\" value=\"1\"".(isok($REQDFLT{SVGOUTPUT}) ? " checked":"")."><BR>&nbsp;<BR>";
 
 #    EXPORTS|
-print "<label style=\"width:80px\" for=\"exports\">$__{'Data exports'}:</label>";
+print "<label style=\"width:90px\" for=\"exports\">$__{'Data exports:'}</label>";
 print "<input id=\"exports\" name=\"exports\" type=\"checkbox\" value=\"1\"".(isok($REQDFLT{EXPORTS}) ? " checked":"")."><BR>&nbsp;<BR>";
 
 #    ANONYMOUS|
-print "<label style=\"width:80px\" for=\"anonymous\">$__{'Anonymous'}:</label>";
+print "<label style=\"width:90px\" for=\"anonymous\">$__{'Anonymous:'}</label>";
 print "<input id=\"anonymous\" name=\"anonymous\" type=\"checkbox\" value=\"1\"".(isok($REQDFLT{ANONYMOUS}) ? " checked":"")."><BR>&nbsp;<BR>";
 
+#    TIMESTAMP|
+print "<label style=\"width:90px\" for=\"anonymous\">$__{'Timestamp:'}</label>";
+print "<input id=\"anonymous\" name=\"anonymous\" type=\"checkbox\" value=\"1\"".(isok($REQDFLT{TIMESTAMP}) ? " checked":"")."><BR>&nbsp;<BR>";
+
 #    DEBUG|
-print "<label style=\"width:80px\" for=\"debug\">$__{'Verbose logs'}:</label>";
+print "<label style=\"width:90px\" for=\"debug\">$__{'Verbose logs:'}</label>";
 print "<input id=\"debug\" name=\"debug\" type=\"checkbox\" value=\"1\"".(isok($REQDFLT{DEBUG}) ? " checked":"")."><BR>&nbsp;<BR>";
 print "</TD>";
 

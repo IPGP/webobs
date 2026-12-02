@@ -20,7 +20,7 @@ function varargout = mkgraph(WO,f,P,OPT);
 %
 %	Authors: F. Beauducel - D. Lafon, WEBOBS/IPGP
 %	Created: 2002-12-03 in Gourbeyre, Guadeloupe
-%	Updated: 2026-04-28
+%	Updated: 2026-12-01
 
 
 set(gcf, 'Visible', 'off');
@@ -127,7 +127,7 @@ if isfield(OPT,'GTITLE') && isfield(OPT,'INFOS')
 	end
 
 	% --- timestamp
-	if timestamp > 0
+	if isok(P,'TIMESTAMP') && timestamp > 0
 		ST = dbstack;
 		[spath,sname,sext] = fileparts(ST(2).file);
 		superproc = sprintf('%s%s',sname,sext);

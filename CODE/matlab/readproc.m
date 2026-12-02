@@ -25,7 +25,7 @@ function [P,N,D] = readproc(WO,varargin)
 %
 %	Authors: F. Beauducel, D. Lafon, WEBOBS/IPGP
 %	Created: 2013-04-05 in Paris (France)
-%	Updated: 2026-08-26
+%	Updated: 2026-12-01
 
 
 proc = varargin{1};
@@ -77,6 +77,7 @@ P.PDFOUTPUT = field2str(P,'PDFOUTPUT','NO');
 P.SVGOUTPUT = field2str(P,'SVGOUTPUT','NO');
 P.COPYRIGHT = field2str(P,'COPYRIGHT',WO.COPYRIGHT);
 P.COPYRIGHT2 = field2str(P,'COPYRIGHT2','');
+P.TIMESTAMP = field2str(P,'TIMESTAMP','YES');
 P.EXPORTS = field2str(P,'EXPORTS','YES');
 P.EVENTS_FILE = field2str(P,'EVENTS_FILE','');
 
@@ -175,7 +176,7 @@ else
 	end
 
 	% overwrites some fields of the proc (common options from the request)
-	for key = {'TZ','PPI','PLOTGRID','PDFOUTPUT','SVGOUTPUT','EXPORTS','ANONYMOUS','DEBUG'}
+	for key = {'TZ','PPI','PLOTGRID','PDFOUTPUT','SVGOUTPUT','EXPORTS','ANONYMOUS','TIMESTAMP','DEBUG'}
 		P.(key{1}) = field2num(REQ,key{1});
 	end
 	for key = {'ORIGIN','UID'}
