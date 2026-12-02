@@ -177,8 +177,8 @@ sub headersplit {
     #my $pipes = $_[0] =~ tr/\|//; # count the number of pipes in header
     my @header = split(/\|/,$_[0]); # splits pipe-separated arguments
     my @people = split(/\//,$header[0]); # splits authors and remotes (forward slash separator)
-    my @UIDs = split(/\+/,$people[0]); # array of authors
-    my @RUIDs = split(/\+/,$people[1]) if ($#people > 0); # array of remotes
+    my @UIDs = split(/\+|\x00/,$people[0]); # array of authors (null character to deal with issue #207)
+    my @RUIDs = split(/\+|\x00/,$people[1]) if ($#people > 0); # array of remotes (null character to deal with issue #207)
     
     $title = $header[1] if ($#header > 0);
     ($date2,$time2) = split(/ /,$header[2]) if ($#header > 1);
