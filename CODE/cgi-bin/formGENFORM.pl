@@ -121,6 +121,7 @@ my $sel_comment = "";
 my $max_columns = count_columns(keys %FORM);
 my @columns   = map { sprintf("COLUMN%02d_LIST", $_) } (1..$max_columns);
 my $max_inputs = count_inputs(keys %FORM);
+my $max_consts = count_consts(keys %FORM);
 my @validity = split(/[, ]/, ($FORM{VALIDITY_COLORS} ? $FORM{VALIDITY_COLORS}:"#66FF66,#FFD800,#FFAAAA"));
 
 my $MIN_HEIGHT = $GRIDS{GENFORM_THUMB_MIN_HEIGHT} || 10;
@@ -401,11 +402,11 @@ foreach my $f (@formulas) {
     }
 
     foreach (@x) {
-        my $form_input = lc($_);
+        my $form_field = lc($_);
         if ($formula =~ /(mean|std|median)\(.*$_.*\)/ || scalar(@x) == 1) {
-            $formula =~ s/$_/Number(form.$form_input.value ? form.$form_input.value : NaN)/g;
+            $formula =~ s/$_/Number(form.$form_field.value ? form.$form_field.value : NaN)/g;
         } else {
-            $formula =~ s/$_/Number(form.$form_input.value && form.$form_input.value != "NaN" ? form.$form_input.value : 0.0)/g;
+            $formula =~ s/$_/Number(form.$form_field.value && form.$form_field.value != "NaN" ? form.$form_field.value : 0.0)/g;
         }
     }
 
@@ -696,8 +697,16 @@ print qq[<form name="form" id="theform" action="">
 <input type="hidden" name=\"action\" value="save">
 <input type="hidden" name=\"form\" value=\"$form\">
 <input type="hidden" name=\"quality0\" value=\"$quality\">
+];
 
-<table width="100%">
+# adds any constants
+foreach my $i (1..$max_consts) {
+    my $i0 = sprintf("%02d", $i);
+    my $val = $FORM{"CONST$i0\_VALUE"};
+    print "<input type=\"hidden\" name=\"const$i0\" value=\"$val\">\n";
+}
+
+print qq[<table width="100%">
   <tr>
     <td style="border: 0">
      <h1>$FORM{NAME}</h1>

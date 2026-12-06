@@ -62,7 +62,7 @@ require Exporter;
 our(@ISA, @EXPORT, @EXPORT_OK, $VERSION);
 @ISA = qw(Exporter);
 @EXPORT = qw(datetime_maxmin2array datetime2maxmin simplify_date date_duration
-  extract_formula extract_list extract_type extract_text count_inputs count_columns datetime_input
+  extract_formula extract_list extract_type extract_text count_inputs count_consts count_columns datetime_input
   connectDbForms);
 
 # FORM constructor
@@ -361,7 +361,7 @@ sub extract_formula {
     my $type = shift;
     my @x;
     my ($size, $formula) = extract_type($type);
-    while ($formula =~ /((IN|OUT)PUT[0-9]{2,3}|DURATION)/g) {
+    while ($formula =~ /((IN|OUT)PUT[0-9]{2,3}|CONST[0-9]{2,3}|DURATION)/g) {
         push(@x,$1);
     }
     return ($formula, $size, @x);
@@ -403,6 +403,17 @@ sub count_inputs {
     my $count = 0;
     foreach(@_) {
         if ($_ =~ /INPUT([0-9]{2,3})_NAME/) {
+            $count = $1 if ($count < $1);
+        }
+    }
+    return $count;
+}
+
+# count_consts (@keys) returns max index of CONSTnn fields in array @keys
+sub count_consts {
+    my $count = 0;
+    foreach(@_) {
+        if ($_ =~ /CONST([0-9]{2,3})_VALUE/) {
             $count = $1 if ($count < $1);
         }
     }
