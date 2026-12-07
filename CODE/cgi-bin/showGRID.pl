@@ -415,8 +415,9 @@ if ($isForm) {
     $urnData = "/cgi-bin/showGENFORM.pl?form=$GRIDName";
     $htmlcontents .= "<LI>$__{'Form parameters:'}<UL>\n";
     $htmlcontents .= "<LI>$__{'Structure:'} "
-                    ."<B>".grep(/^INPUT.._NAME/,keys(%GRID))."</B> $__{'inputs'}, "
-                    ."<B>".grep(/^OUTPUT.._NAME/,keys(%GRID))."</B> $__{'outputs'}, "
+                    ."<B>".grep(/^INPUT.{2,3}_NAME/,keys(%GRID))."</B> $__{'inputs'}, "
+                    ."<B>".grep(/^OUTPUT.{2,3}_NAME/,keys(%GRID))."</B> $__{'outputs'}, "
+                    ."<B>".grep(/^CONST.{2,3}_VALUE/,keys(%GRID))."</B> $__{'constants'}, "
                     ."<B>".grep(/(IN|OUT)PUT../,split(/,/,join(',',($GRID{PROC_DATA_LIST},$GRID{PROC_ERROR_LIST},$GRID{PROC_CELL_LIST}))))."</B> $__{'proc exports'}"
                     ."</LI>\n";
     $htmlcontents .= "<LI>$__{'Layout:'} <B>".grep(/^COLUMN.._LIST/,keys(%GRID))."</B> $__{'columns'},"
@@ -519,6 +520,7 @@ if ($isProc) {
 if ($isForm) {
         $htmlcontents .= tableStats('INPUT', \%GRID);
         $htmlcontents .= tableStats('OUTPUT', \%GRID);
+        $htmlcontents .= tableStats('CONST', \%GRID);
         $htmlcontents .= "</TABLE></TD>\n";
 }
 
@@ -1099,10 +1101,10 @@ sub checkingNODELIST {
     }
 }
 
-# make a HTML table of (IN|OUT)PUT types
+# make a HTML table of (IN|OUT)PUT types and CONST values
 sub tableStats {
     my %G = %{$_[1]};
-    my @f = sort(grep(/^$_[0].._NAME/i,keys(%G)));
+    my @f = sort(grep(/^$_[0].{2,3}_NAME/i,keys(%G)));
     my @itypes;
     my $maxrows = 5;
     for (@f) {
@@ -1111,9 +1113,14 @@ sub tableStats {
         push(@itypes,$type);
     }
     my $txt = "<TD style='border:0;text-align:right;vertical-align:top'><TABLE class='trData'>"
-              ."<TR><TH rowspan=2>".(($editOK && $_[0] eq 'INPUT') ? "<A href=\"/cgi-bin/formGENFORM.pl?form=$GRIDName&return_url=/cgi-bin/showGRID.pl?grid=FORM.$GRIDName&action=new\" title=\"$__{'Add a new record'}\"><IMG src='/icons/new.png'></A>":"")."</TH>"
-              ."<TH colspan=".(uniq(@itypes)).">$__{'Type'}</TH><TH rowspan=2></TH><TH colspan=3>Export n°</TH></TR>\n"
-              ."<TR>".join("",map{"<TH>$_</TH>"} uniq(@itypes))."<TH>Data</TH><TH>Error</TH><TH>Cell</TH><TR>\n";
+              ."<TR><TH rowspan=2>".(($editOK && $_[0] eq 'INPUT') ? "<A href=\"/cgi-bin/formGENFORM.pl?form=$GRIDName&return_url=/cgi-bin/showGRID.pl?grid=FORM.$GRIDName&action=new\" title=\"$__{'Add a new record'}\"><IMG src='/icons/new.png'></A>":"")."</TH>";
+    if ($_[0] ne 'CONST') {
+        $txt .= "<TH colspan=".(uniq(@itypes)).">$__{'Type'}</TH><TH rowspan=2></TH><TH colspan=3>Export n°</TH>"
+               ."<TR>".join("",map{"<TH>$_</TH>"} uniq(@itypes))."<TH>Data</TH><TH>Error</TH><TH>Cell</TH></TR>\n";
+    } else {
+        $txt .= "<TH colspan=2>Constant</TH></TR>\n"
+               ."<TR><TH>Name</TH><TH>Value</TH><TR>\n";
+    }
     # adds operators and comment in front
     if ($_[0] eq 'INPUT') {
         $txt .= "<TR><TH>Operators</TH>".join("",map {"<TD></TD>"} uniq(@itypes))."<TD></TD><TD></TD><TD></TD><TD align='center'><SPAN class='code'>1</SPAN></TD></TR>";
@@ -1127,12 +1134,16 @@ sub tableStats {
         $pcl += 2 if ($pcl > 0);
         $txt .= "<TR".($i >= $maxrows ? " class='hiddenRow'":"")."><TH>$key</TH>".join("",map {
                 my $t = $_; "<TD align='center'>" . ($t eq $itypes[$i] ? "<B>".$G{$key."_NAME"}."</B>".$unit:"") . "</TD>"
-            } uniq(@itypes))
-                ."<TD></TD>"
-                ."<TD align='center'><SPAN class='code'>".keyRank($key,$G{PROC_DATA_LIST})."</SPAN></TD>"
-                ."<TD align='center'><SPAN class='code'>".keyRank($key,$G{PROC_ERROR_LIST})."</SPAN></TD>"
-                ."<TD align='center'><SPAN class='code'>".$pcl."</SPAN></TD>"
-                ."</TR>\n";
+            } uniq(@itypes));
+        if ($_[0] ne "CONST") {
+            $txt .= "<TD></TD>"
+                   ."<TD align='center'><SPAN class='code'>".keyRank($key,$G{PROC_DATA_LIST})."</SPAN></TD>"
+                   ."<TD align='center'><SPAN class='code'>".keyRank($key,$G{PROC_ERROR_LIST})."</SPAN></TD>"
+                   ."<TD align='center'><SPAN class='code'>".$pcl."</SPAN></TD>";
+        } else {
+            $txt .= "<TD align='center'>".$G{$key."_VALUE"}."</TD";
+        }
+        $txt .="</TR>\n";
     }
     if ($#f >= $maxrows) {
         $txt .= "<TR class='tableSplit'><TD align='center'><A href=\"javascript: void(0);\" onClick=\"\$('.hiddenRow').toggle();\">"

@@ -133,7 +133,7 @@ foreach my $op (split(/[, ]/, $FORM{OPERATORS_LIST})) {
 
 my @validity = split(/[, ]/, ($FORM{VALIDITY_COLORS} ? $FORM{VALIDITY_COLORS}:"#66FF66,#FFD800,#FFAAAA"));
 
-# make a list of formulas and threshods
+# make a list of formulas and thresholds
 my @formulas;
 my @thresh;
 foreach (sort keys %FORM) {
@@ -152,11 +152,12 @@ foreach (@formulas) {
     my $name = $FORM{$_."_NAME"};
     my $unit = ($FORM{$_."_UNIT"} ne "" ? " (".$FORM{$_."_UNIT"}.")" : "");
     foreach (@x) {
-        my $v = ($_ =~ /(IN|OUT)PUT[0-9]{2,3}/ ? $FORM{$_."_NAME"} : $_);
+        my $v = ($_ =~ /((IN|OUT)PUT|CONST)[0-9]{2,3}/ ? $FORM{$_."_NAME"} : $_);
         $formula =~ s/$_/<b>$v<\/b>/g;
     }
     $fullformulas{lc($_)} = "<B>$name</B>$unit = $formula";
 }
+my $max_consts = count_consts(keys %FORM);
 
 # ---- specific FORMS inits ----------------------------------
 my @html;
@@ -439,14 +440,19 @@ if ($clientAuth > 1) {
 }
 print "</TD><TD style=\"border:0;text-align:center\">";
 print "<INPUT type=\"submit\" value=\"$__{'Display'}\">";
-print "</TD></TR></TABLE></P></FORM>\n",
-  "<H1 style=\"margin-bottom:6pt\">$title</H1>\n",
+print "</TD></TR></TABLE></P></FORM>\n";
+
+# -- sub menu
+print "<H1 style=\"margin-bottom:6pt\">$title</H1>\n",
   "<DIV id='selbanner' style='background-color: #EEEEEE; padding: 5px; margin-bottom:10px'>",
   "<B>»»</B> [ <A href=\"/cgi-bin/showGRID.pl?grid=FORM.$form\"><B>Form</B></A>";
 if (-d "$WEBOBS{ROOT_OUTG}/FORM.$form/$WEBOBS{PATH_OUTG_MAPS}") {
     print " | <B><A href=\"/cgi-bin/showOUTG.pl?grid=FORM.$form&ts=map\">$__{'Site map'}</A></B>";
 }
-print " | <A href=\"#download\">$__{'Download data'}</A> ]</DIV>\n<P>";
+print " | <A href=\"#lists\">$__{'Lists'}</A>",
+      " | <A href=\"#constants\">$__{'Constants'}</A>",
+      " | <A href=\"#formulas\">$__{'Formulas'}</A>",
+      " | <A href=\"#download\">$__{'Download data'}</A> ]</DIV>\n";
 
 # ---- Displaying data
 #
@@ -544,6 +550,11 @@ for (my $j = 0; $j <= $#rows; $j++) {
 
     #$fields{DURATION} = ($dur[0] + $dur[1]) / 2; # uses the mean of possible durations
     $fields{duration} = $dur[0];
+    # fills constants
+    for my $i (1..$max_consts) {
+        my $i0 = sprintf("%02d", $i);
+        $fields{"const$i0"} = $FORM{"CONST$i0\_VALUE"};
+    }
 
     # stores formulas
     foreach (@formulas) {
@@ -789,6 +800,7 @@ if ($QryParm->{'debug'}) {
     <LI>Conf = ".join(',',sort keys %FORM)."</LI>
     <LI>Columns = ".join(',',@rownames)."</LI>
     <LI>Inputs/outputs = ".join(',',@inputoutputs)."</LI>
+    <LI>Constants = $max_consts</LI>
     <LI>Formulas = ".join(',',@formulas)."</LI>
     <LI>Fieldsets = ".join(',',@fieldsets)."</LI>
     <LI>Field names = ".join(";", map { join(",", @$_) } @field_names)."</LI>
@@ -803,7 +815,7 @@ push(@html,"$__{'Date interval'} = <B>$delay $__{'days'}.</B><BR>\n");
 push(@html,"$__{'Number of records'} = <B>".($#rows+1)."</B> / $nbData.</P>\n");
 
 # displays all lists explicitely
-my $listoflist = "<BR><BR><div class=\"drawer\"><div class=\"drawerh2\" >&nbsp;<img src=\"/icons/drawer.png\" onClick=\"toggledrawer('\#listID');\">&nbsp;&nbsp;";
+my $listoflist = "<BR><BR><A name=\"lists\"></A><div class=\"drawer\"><div class=\"drawerh2\" >&nbsp;<img src=\"/icons/drawer.png\" onClick=\"toggledrawer('\#listID');\">&nbsp;&nbsp;";
 $listoflist .= "$__{'Lists'}\n";
 $listoflist .= "</div><div id=\"listID\"><UL>";
 foreach my $i (sort keys %lists) {
@@ -818,8 +830,21 @@ foreach my $i (sort keys %lists) {
 }
 $listoflist .= "</UL>\n</div></div>";
 
+# displays all constants explicitely
+my $listofconstant = "<BR><BR><A name=\"constants\"></A><div class=\"drawer\"><div class=\"drawerh2\" >&nbsp;<img src=\"/icons/drawer.png\" onClick=\"toggledrawer('\#constantID');\">&nbsp;&nbsp;";
+$listofconstant .= "$__{'Constants'}\n";
+$listofconstant .= "</div><div id=\"constantID\"><UL>";
+for my $i (1..$max_consts) {
+    my $i0 = sprintf("%02d", $i);
+    my $name = $FORM{"CONST$i0\_NAME"};
+    my $unit = $FORM{"CONST$i0\_UNIT"};
+    my $val = $FORM{"CONST$i0\_VALUE"};
+    $listofconstant .= "<LI><I>const$i0:</I> <B>$name</B> = $val $unit</I>\n";
+}
+$listofconstant .= "</UL>\n</div></div>";
+
 # displays all formulas explicitely
-my $listofformula = "<BR><BR><div class=\"drawer\"><div class=\"drawerh2\" >&nbsp;<img src=\"/icons/drawer.png\" onClick=\"toggledrawer('\#formulaID');\">&nbsp;&nbsp;";
+my $listofformula = "<BR><BR><A name=\"formulas\"></A><div class=\"drawer\"><div class=\"drawerh2\" >&nbsp;<img src=\"/icons/drawer.png\" onClick=\"toggledrawer('\#formulaID');\">&nbsp;&nbsp;";
 $listofformula .= "$__{'Formulas'}\n";
 $listofformula .= "</div><div id=\"formulaID\"><UL>";
 foreach my $f (@formulas) {
@@ -832,7 +857,7 @@ $csvTxt =~ s/'/&#39;/g; # escapes any single quote
 push(@csv,$csvTxt);
 
 push(@html,"<TABLE class=\"trData\" width=\"100%\" id=\"t1\"><THEAD>$header</THEAD>\n"
-    ."<TBODY>$text</TBODY>".($text ne "" ? "\n$header\n" : "")."</TABLE>\n$listoflist\n$listofformula");
+    ."<TBODY>$text</TBODY>".($text ne "" ? "\n$header\n" : "")."</TABLE>\n$listoflist\n$listofconstant\n$listofformula");
 push(@html, qq(<hr><a name="download"></a><form action="/cgi-bin/postFormData.pl?form=$form" method="post">
 <input type="submit" value="$__{'Download a CSV text file of these data'}">
 <input type="checkbox" name="dlm" value=";" checked>&nbsp;$__{'Use semicolon as delimiter'}

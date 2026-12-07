@@ -227,6 +227,9 @@ msgstr "entrées"
 msgid "outputs"
 msgstr "sorties"
 
+msgid "constants"
+msgstr "constantes"
+
 msgid "proc exports"
 msgstr "exportations"
 
@@ -2378,6 +2381,9 @@ msgstr "Code genform"
 
 msgid "Date interval"
 msgstr "Intervalle de dates"
+
+msgid "Constants"
+msgstr "Constantes"
 
 msgid "Lists"
 msgstr "Listes"
