@@ -21,7 +21,7 @@ function D = readfmtdata_genform(WO,P,N,F)
 %
 %	Author: François Beauducel, WEBOBS/IPGP
 %	Created: 2024-07-03, in Surabaya (Indonesia)
-%	Updated: 2026-11-29
+%	Updated: 2026-12-08
 
 fn = upper(F.raw{1});
 tn = lower(fn);
@@ -90,12 +90,19 @@ fn = fieldnames(FORM);
 % --- data
 inp = str2double(data(:,13:end)); % inputXX fields (numerical only)
 
+% reads all numerical constants
+k = find(~cellfun(@isempty,regexp(fn,'^CONST[0-9]{2,3}_VALUE')));
+cst = nan(length(k)); % initiating constant vector
+for i = 1:length(k)
+   cst(i) = str2num(FORM.(fn{k(i)}));
+end
+
 % computes all outputs of formula type and store results in intermediate structure
 k = find(~cellfun(@isempty,regexp(fn,'^OUTPUT[0-9]{2,3}_TYPE')));
 out = nan(size(data,1),length(k)); % initiating output matrix
 for i = 1:length(k)
     v = FORM.(fn{k(i)});
-    if ~isempty(regexp(v,'^formula'))
+    if ~isempty(regexp(v,'^formula','once'))
         fml = regexprep(v,'^formula.*:',''); % removes 'formula:' tag
         % replaces variables and functions
         fml = regexprep(fml,'PI','pi'); % π
@@ -107,9 +114,10 @@ for i = 1:length(k)
         else
             fml = regexprep(fml,'DURATION','[0;diff(t)]'); % without startdate DURATION is differential time
         end
-        % replaces input/output name in string
+        % replaces input/output/constant name in string
         fml = regexprep(fml,'INPUT([0-9]{2,3})','inp(:,$1)');
         fml = regexprep(fml,'OUTPUT([0-9]{2,3})','out(:,$1)');
+        fml = regexprep(fml,'CONST([0-9]{2,3})','cst($1)');
         % specific Matlab syntax
         fml = regexprep(fml,'(\*\*)','.^'); % replaces ** with ^
         fml = regexprep(fml,'(\*|/)','.$1'); % adds point before * and /

@@ -152,18 +152,18 @@ FIELDSET parameters are for the fieldset {\it xx}:
 \end{itemize}
 
 % -----------------------------------------------------------------
-\subsection{Inputs and outputs fields}
+\subsection{Inputs, outputs, and constants fields}
 
-The FIELDS in a GENFORM can be INPUTS, referencing to data that will be recorded into the database, and OUTPUTS, text or products to be displayed, like formulas, but not recorded.
+The FIELDS in a GENFORM can be INPUT, referencing to data that will be recorded into the database; OUTPUT, text or products to be displayed, like formulas, but not recorded; and CONST, numerical constant value used to be displayed or used in formula, also not recorded.
 
-INPUTS and OUTPUTS are referenced with a 2-digit number {\it zz}, have a name (mandatory), a unit, and a type. Common parameters are defined as suffix of \wokey{INPUTzz} or \wokey{OUTPUTzz}:
+INPUT and OUTPUT are referenced with a 2 or 3-digit number {\it zz}, have a name (mandatory), a unit, and a type. Common parameters are defined as suffix of \wokey{INPUTzz} or \wokey{OUTPUTzz}:
 \begin{itemize}
 	\item \wokey{\_NAME}: name of the field, preferably short since it is used in the table headers,
-	\item \wokey{\_UNIT}: unit of the field (if relevant), indicated into parenthesis,
+	\item \wokey{\_UNIT}: unit of the field (if relevant),
 	\item \wokey{\_TYPE}: type of the field (see below),
 	\item \wokey{\_FILT}: for list only, if \wokey{YES}, the list will be used as a filter in the table show,
 	\item \wokey{\_VALID}: 2 threshold values in a list {\it a, b} (see below),
-	\item \wokey{\_HELP}: a string to be displayed as window popup to explain the field containt.
+	\item \wokey{\_HELP}: a string to be displayed as window popup to explain the field content.
 \end{itemize}
 
 % - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -194,7 +194,7 @@ Valid TYPE for an OUTPUT field is:
 % - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 \subsubsection{Formulas}
 
-In formulas, the use of previous outputs is allowed but they must precede the current formula (with lower output numbers). The syntax must remain simple since the same formula is interpreted by Javascript in the form page and by Perl in the table page. Use of plus (+), minus (-), divide (/), multiply (*), exponent (**) operators, numbers and parenthesis is admitted, also some basic functions like \wokey{sqrt()}, \wokey{log()}, etc. Some functions accept a list of input/output, comma-separated: \wokey{mean()}, \wokey{std()}, \wokey{median()}. An input must be referenced as \wokey{INPUTzz}, an output as \wokey{OUTPUTzz}, uppercase. It is possible to define hidden formula by setting the size to zero (0), but the field still MUST be included in a fieldset cell in order to be computed properly; this can be useful to calculate intermediate results used in other formula and not display it.
+In formulas, the use of previous outputs is allowed but they must be included in a fieldset cell previously. The syntax must remain simple since the same formula is interpreted by Javascript in the form page and by Perl in the table page. Use of plus (+), minus (-), divide (/), multiply (*), exponent (**) operators, numbers and parenthesis is admitted, also some basic functions like \wokey{sqrt()}, \wokey{log()}, etc. Some functions accept a list of input/output, comma-separated: \wokey{mean()}, \wokey{std()}, \wokey{median()}. An input must be referenced as \wokey{INPUTzz}, an output as \wokey{OUTPUTzz}, a constant as \wokey{CONSTzz}, uppercase. It is possible to define hidden formula by setting the size to zero (0), but the field still MUST be included in a fieldset cell in order to be computed properly; this can be useful to calculate intermediate results used in other formula and not display it.
  
 % - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 \subsubsection{Color background threshold}
@@ -207,6 +207,15 @@ The THRESHOLD parameters applies to input or output of numeric/formula types. It
 \end{itemize}
 
 The 3 validity level colors can be defined in \wokey{VALIDITY\_COLORS} variable, for normal, warning, and error levels, respectively. Note that normal level color applies only in the form; for table display of data the normal level value has no background color (for readability).
+ 
+% - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\subsubsection{Constants}
+CONST are referenced with a 2 or 3-digit number {\it zz}, have a value (mandatory), a name and a unit (optional). Parameters are defined as suffix of \wokey{CONSTzz}:
+\begin{itemize}
+	\item \wokey{\_NAME}: name of the constant, preferably short since it can be displayed
+	\item \wokey{\_UNIT}: unit of the constant (if relevant),
+	\item \wokey{\_VALUE}: numerical value of the constant (mandatory).
+\end{itemize}
 
 
 
