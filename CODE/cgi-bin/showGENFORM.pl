@@ -627,8 +627,7 @@ for (my $j = 0; $j <= $#rows; $j++) {
             if (defined $lists{$field}) {
                 if (ref $lists{$field}{$fields{$field}}) {
                     my %v = %{$lists{$field}{$fields{$field}}}; # list is always a HoH
-                    $hlp = "<B>$fields{$field}</B>: ".($v{name} ? $v{name} : $v{value});
-                    $val = $v{name} if ($v{name});
+                    $hlp = "<B>$fields{$field}</B>: ".($v{name} ? "$v{name} ($v{value})" : $v{value});
                     $val = "<IMG src=\"$v{icon}\">" if ($v{icon});
                     $csvTxt .= $val.$dlm;
                 } else {

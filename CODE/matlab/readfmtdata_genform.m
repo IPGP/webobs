@@ -87,17 +87,18 @@ end
 
 fn = fieldnames(FORM);
 
-% --- data
+% --- data: stores input, output and constant in intermediate variables
+% inp: all numerical values from database inputs
 inp = str2double(data(:,13:end)); % inputXX fields (numerical only)
 
-% reads all numerical constants
+% cst: reads all numerical constants
 k = find(~cellfun(@isempty,regexp(fn,'^CONST[0-9]{2,3}_VALUE')));
 cst = nan(length(k)); % initiating constant vector
 for i = 1:length(k)
    cst(i) = str2num(FORM.(fn{k(i)}));
 end
 
-% computes all outputs of formula type and store results in intermediate structure
+% out: computes all outputs of formula type
 k = find(~cellfun(@isempty,regexp(fn,'^OUTPUT[0-9]{2,3}_TYPE')));
 out = nan(size(data,1),length(k)); % initiating output matrix
 for i = 1:length(k)

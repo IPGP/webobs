@@ -303,6 +303,14 @@ if ($action eq 'save') {
 
 $form_url->query_form('form' => $form, 'id' => $id, 'return_url' => $return_url, 'action' => 'save');
 
+# make a list of lists
+my @lists;
+foreach (sort keys %FORM) {
+    if ($_ =~ /^INPUT.*_TYPE/ && $FORM{$_} =~ /^list/) {
+        push(@lists, (split /_TYPE/, $_)[0]);
+    }
+}
+
 # make a list of formulas
 my @formulas;
 foreach (sort keys %FORM) {
@@ -392,6 +400,24 @@ function update_form()
         form.durstr.value = "";
     }
 ];
+foreach my $F (@lists) {
+    my $f = lc($F);
+    my %list = extract_list($FORM{"$F\_TYPE"},$form);
+    my @keys = keys %list;
+    my @keys2 = keys(%{$list{$keys[0]}});
+    my @keyinp = grep(/^INPUT/, @keys2);
+    if (@keyinp > 0) {
+        for (my $i = 0; $i < @keys; $i++) {
+            print qq[    if (form.$f.value == "$keys[$i]") {\n];
+            foreach my $Inp (@keyinp) {
+                my $inp = lc($Inp);
+                print qq[        form.$inp.value = "$list{$keys[$i]}{$Inp}";\n];
+            }
+            print qq[    }\n];
+        }
+    }
+}
+
 foreach my $f (@formulas) {
     my ($formula, $size, @x) = extract_formula($FORM{$f."_TYPE"});
     # any word followed by an open parenthesis is supposed to be a math function (see math.js)...
@@ -410,9 +436,12 @@ foreach my $f (@formulas) {
         }
     }
 
-    print "try {";
-    print "form.".lc($f).".value = parseFloat($formula);\n";
-    print "} catch(err) { form.".lc($f).".value = NaN; console.error(err.message); };\n";
+    print qq[
+    try {
+        form.].lc($f).qq[.value = parseFloat($formula);
+    } catch(err) {
+        form.].lc($f).qq[.value = NaN; console.error(err.message); };
+    ];
 }
 foreach (@thresh) {
     my $f = lc($_);
@@ -802,6 +831,8 @@ print qq(</select>
     </P>
     </fieldset>);
 
+my @displayed_fields;
+
 # Add user defined inputs
 foreach (@columns) {
     my $col = $_ =~ s/_LIST//r;
@@ -818,6 +849,7 @@ foreach (@columns) {
             print qq(<td style="border:0" valign="top"><p class="parform" align="right">);
             my $fsc = sprintf("$fieldset\_C%02d", $fs);
             foreach my $Field (split(/[, ]/, $FORM{$fsc})) {
+                push(@displayed_fields,$Field);
                 my $name = $FORM{"$Field\_NAME"};
                 my $unit = $FORM{"$Field\_UNIT"};
                 my $type = $FORM{"$Field\_TYPE"};
@@ -835,8 +867,13 @@ foreach (@columns) {
                 if ($field =~ /^input/ && $type =~ /^list/) {
                     my %list = extract_list($type,$form);
                     my @list_keys = sort { $list{$a}{'_SO_'} <=> $list{$b}{'_SO_'} } keys %list;
+                    my @list_2keys = keys(%{$list{(keys %list)[0]}});
                     $hlp = ($help ne "" ? $help:"$__{'Select a value for'} $Field");
 
+                    # if list contains INPUT column (dictionnary), print a fieldset for selection and automatic INPUTS
+                    if (grep {$_ =~ /^INPUT/} @list_2keys) {
+                        print "<fieldset>";
+                    } 
                     # if list contains an icon column (HoH), displays radio button instead of select list
                     if ($list{$list_keys[0]}{icon}) {
                         print "$txt =";
@@ -857,6 +894,17 @@ foreach (@columns) {
                         }
                         print "</select>$dlm";
                     }
+                    if (grep {$_ =~ /^INPUT/} @list_2keys) {
+                        foreach (@list_2keys) {
+                            if (/^INPUT/) {
+                                my $inp = lc($_);
+                                print "<P>&emsp;&emsp;<B>".$FORM{"$_\_NAME"}."</B> (".$FORM{"$_\_UNIT"}.") = "
+                                     ."<input name=\"$inp\" value=\"$prev_inputs{$inp}\" readOnly class=inputNumNoEdit></P>\n";
+                                push(@displayed_fields,$_);
+                            }
+                        }
+                        print "</fieldset>\n";
+                    } 
 
                 # --- INPUT type 'users'
                 } elsif ($field =~ /^input/ && $type =~ /^users/) {
@@ -929,6 +977,7 @@ foreach (@columns) {
                     }
                     print qq(<br><button onclick="location.href='$base_url'" type="button" style="float:right;">);
                     print qq(<img src="/icons/upload.png" style="vertical-align: middle;"> $txt</button>);
+                    print qq(<input type="hidden" name="$field">);
 
                 # --- INPUT type 'geoloc'
                 } elsif ($field =~ /^input/ && $type =~ /^geoloc/) {
@@ -941,7 +990,7 @@ foreach (@columns) {
                     my @msgs = ("a latitude", "a northern error", "a longitude", "an eastern error", "an elevation", "an elevation error");
                     my @msgu = ("decimal degrees", "meters", "decimal degrees", "meters", "meters", "meters");
                     my @units = ("°N", "m", "°E", "m", "m", "m");
-                    print "<table>";
+                    print "<fieldset><table>";
                     foreach my $j (0 .. scalar(@columns_geoloc) - 1) {
                         print $j % 2 eq 0 ? "<tr>" : "";
                         $hlp = ($help ne "" ? $help:"$__{'Enter '.$msgs[$j].' (in '.$msgu[$j].') for'} $Field");
@@ -951,7 +1000,8 @@ foreach (@columns) {
                             onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\"></td>";
                         print $j % 2 eq 1 ? "</tr>" : "";
                     }
-                    print "</table>";
+                    print "</table></fieldset>";
+                    print qq(<input type="hidden" name="$field">);
 
                 # --- INPUT type 'udate'
                 } elsif ($field =~ /^input/ && $type =~ /^(datetime|udate)/) {
@@ -962,6 +1012,7 @@ foreach (@columns) {
                         @uvals = $dbh->selectrow_array($stmt);
                     }
                     datetime_input(\%FORM, $field, \@uvals);
+                    print qq(<input type="hidden" name="$field">);
 
                 # --- INPUT type 'numeric' (default)
                 } elsif ($field =~ /^input/) {
@@ -1004,7 +1055,7 @@ $dbh->disconnect();
 my $comsz = ($FORM{COMMENT_SIZE} > 0 ? $FORM{COMMENT_SIZE}:80);
 my $comhlp = htmlspecialchars($FORM{COMMENT_HELP});
 $sel_comment = htmlspecialchars($sel_comment);
-print qq(</TD>
+print qq(</tr>
   <tr>
     <td style="border:0" colspan="2">
       <P><B>$__{'Observations'}</B>:&nbsp;<input size=$comsz name="comment" value="$sel_comment"
@@ -1023,8 +1074,18 @@ print qq(</TD>
     </td>
   </tr>
 </table>
-</form>
+);
 
+# adds hidden form fields for undisplayed (missing or dictionnary lists) inputs
+foreach my $Inp (sort(grep(/^INPUT.{2,3}_NAME/i,keys(%FORM)))) {
+    $Inp =~ s/_NAME//g;
+    my $inp = lc($Inp);
+    if (! grep {$_ eq $Inp} @displayed_fields) {
+        print "<input type=\"hidden\" name=\"$inp\" value=\"$prev_inputs{$inp}\">\n";
+    }
+}
+
+print qq(</form>
 <br>
 </body>
 </html>);
