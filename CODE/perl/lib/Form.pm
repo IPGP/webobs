@@ -200,7 +200,7 @@ sub datetime2maxmin {
 sub datetime_input {
     my ($formref, $field, $uvals, $title) = @_;
     my @uvals = @$uvals;
-    $title = $title ? $title : "Date";
+    $title = $title ne "" ? $title : "Date";
     my %FORM = %{$formref};
     my ($sel_y2, $sel_m2, $sel_d2, $sel_hr2, $sel_mn2, $sel_sec2);
     my $type = $field eq "edate" || $field eq "sdate" ? "udate($FORM{DATETIME_FORMAT})" : $FORM{uc($field."_TYPE")};

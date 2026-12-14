@@ -1011,7 +1011,7 @@ foreach (@columns) {
                         my $stmt = qq(SELECT $colnames FROM $table_udate WHERE id = $prev_inputs{$field});
                         @uvals = $dbh->selectrow_array($stmt);
                     }
-                    datetime_input(\%FORM, $field, \@uvals);
+                    datetime_input(\%FORM, $field, \@uvals, $name);
                     print qq(<input type="hidden" name="$field">);
 
                 # --- INPUT type 'numeric' (default)
