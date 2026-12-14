@@ -21,22 +21,23 @@ function D = readfmtdata_genform(WO,P,N,F)
 %
 %	Author: François Beauducel, WEBOBS/IPGP
 %	Created: 2024-07-03, in Surabaya (Indonesia)
-%	Updated: 2026-12-08
+%	Updated: 2026-12-13
 
 fn = upper(F.raw{1});
 tn = lower(fn);
 FORM = readcfg(WO,sprintf('%s/%s/%s.conf',WO.PATH_FORMS,fn,fn),'quiet');
+db = field2str(FORM,'SQL_DB_FORM',WO.SQL_FORMS,'notempty');
 tz = field2num(FORM,'TZ',0);
 startdate = isok(FORM,'STARTING_DATE');
 FORM.DURATION_NAME = 'Duration';
 FORM.DURATION_UNIT = 'day';
 
 % test database table and get the number of fields (must exists!)
-[s,w] = wosystem(sprintf('sqlite3 %s "pragma table_info(%s)"|wc -l',WO.SQL_FORMS,tn));
+[s,w] = wosystem(sprintf('sqlite3 %s "pragma table_info(%s)"|wc -l',db,tn));
 if ~s && ~isempty(w)
 	nf = str2double(w) + 2;
 else
-	error('%s: table "%s" does not exist in %s...',tn,WO.SQL_FORMS);
+	error('%s: table "%s" does not exist in %s...',tn,db);
 end
 
 % datelim is finite dates limits of PROC (or NODE) expressed in the FORM's TZ (same for all nodes)

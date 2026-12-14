@@ -385,6 +385,9 @@ if ($action eq 'save') {
     # --- Grid update (config file already exists)
 
     if ($GRIDType eq 'FORM') {
+        # must read the config file to check SQL_DB_FILE...
+        %GRID = readCfg($gridConfFile);
+
         my @db_columns = ("id integer PRIMARY KEY AUTOINCREMENT", "trash boolean DEFAULT FALSE", "quality integer", "node text NOT NULL",
             "edate INTEGER", "sdate INTEGER",
             "operators text NOT NULL, comment text", "tsupd text NOT NULL", "userupd text NOT NULL");
