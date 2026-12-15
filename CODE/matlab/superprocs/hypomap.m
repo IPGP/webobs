@@ -25,7 +25,7 @@ function DOUT=hypomap(varargin)
 %
 %   Authors: F. Beauducel, J.M. Saurel and F. Massin / WEBOBS, IPGP
 %   Created: 2014-11-25 in Paris, France
-%   Updated: 2026-08-14
+%   Updated: 2026-12-15
 
 
 WO = readcfg;
@@ -485,7 +485,7 @@ for m = 1:length(summarylist)
 		end
 
 		% exports data
-		if isok(P.GTABLE(r),'EXPORTS')
+		if isok(P,'EXPORTS')
 			E.t = tk;
 			E.d = dk;
 			E.header = CLB.nm;
