@@ -12,12 +12,11 @@ from datetime import datetime
 from PIL import Image
 
 sys.path.insert(0, "/etc/webobs.d/../CODE/python/superprocs/")
-from wolib.config import WEBOBS
-from wolib.config import read_config
+from wolib.config import WEBOBS, read_config
 
 if len(sys.argv) < 2:
     print("Missing Proc name in command line arguments. Exit.")
-    exit()
+    sys.exit()
 
 procname = sys.argv[1]
 print(procname)
@@ -44,19 +43,29 @@ if OUTDIR:
     os.makedirs(OUTDIR, exist_ok=True)
 else:
     print(f"No valid output directory: {OUTDIR}")
-    exit()
+    sys.exit()
 
 config_dict = {}
-keys = ["CONFIG_GENERAL", "PATHS", "DOWNFLOW", "PYFLOWGO", "MAPPING", "LANGUAGE"]
+keys = [
+    "CONFIG_GENERAL",
+    "PATHS",
+    "DOWNFLOW",
+    "PYFLOWGO",
+    "GRID_PARAMETERS",
+    "MAPPING",
+    "LANGUAGE",
+]
+keys.sort(key=len, reverse=True)
 
 for k, v in conf.items():
-    k = k.replace("PROC." + procname + ".", "")
-    if "_" in k and any(k.startswith(key) for key in keys):
-        section, item = k.lower().split("_", 1)
-        section = section.replace("--", "_")
-        if section not in config_dict:
-            config_dict[section] = {}
-        config_dict[section][item] = v
+    for key in keys:
+        if k.startswith(key):
+            section = key.lower()
+            item = k.replace(key + "_", "").lower()
+            if section not in config_dict:
+                config_dict[section] = {}
+            config_dict[section][item] = v
+            break
 
 config_dict["config_general"]["use_gui"] = "no"
 config_dict["config_general"]["mapping_display"] = "no"
