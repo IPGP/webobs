@@ -6,12 +6,15 @@ import re
 import sqlite3
 import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pendulum
 import roman
 
-logging.config.fileConfig("logging.ini")
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
 logger = logging.getLogger("webobs")
 
 
@@ -177,7 +180,7 @@ def update_db_status(proc, node_id):
                 values = f"'{name}', '{sta}', '{acq}', '{ts}', CURRENT_TIMESTAMP, '{comment}'"
                 cursor.execute(f"REPLACE INTO status VALUES ({values})")
             conn.commit()
-    except Exception as e:
+    except sqlite3.Error as e:
         logger.error(e)
 
 
@@ -285,8 +288,8 @@ def export_csv(filename, title, proc, node_id):
     time = node.time
     tnan = np.full(6, np.nan).tolist()
     with open(f"{path}.txt", "w", newline="") as csvfile:
-        for comment in csv_comments(filename, title, proc, node_id):
-            csvfile.write(comment + "\n")
+        comments = csv_comments(filename, title, proc, node_id)
+        csvfile.writelines(comment + "\n" for comment in comments)
         if np.isnan(data).all():
             return
         for t, d in zip(time, data):

@@ -1,7 +1,9 @@
 import logging
 import logging.config
+import os
 import re
 import sys
+from pathlib import Path
 
 import numexpr
 import numpy as np
@@ -20,12 +22,14 @@ from wolib.utils import (
     timestamp_to_date,
 )
 
-logging.config.fileConfig("logging.ini")
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
 logger = logging.getLogger("webobs")
 
 
 def get_stream_sampling_rates(streams):
-    return set(tr.stats.sampling_rate for st in streams for tr in st)
+    return {tr.stats.sampling_rate for st in streams for tr in st}
 
 
 def timestamps(start_timestamp, npts, sampling_rate):
@@ -46,7 +50,7 @@ def stream_to_array(st):
 
 def calib(time, data, clb):
     dates = {}
-    nv = sorted(set(v["nv"] for v in clb.values()))
+    nv = sorted({v["nv"] for v in clb.values()})
     for n in nv:
         dates[n] = [v["dt"] for v in clb.values() if n == v["nv"]]
         dates[n].append(np.inf)

@@ -1,12 +1,16 @@
 import logging
 import logging.config
+import os
+from pathlib import Path
 
 import numpy as np
 from scipy import signal
 
 from wolib.utils import graph_parameters, is_ok, str_to_float, str_to_int
 
-logging.config.fileConfig("logging.ini")
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
 logger = logging.getLogger("webobs")
 
 

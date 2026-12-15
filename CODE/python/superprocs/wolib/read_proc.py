@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pendulum
@@ -14,7 +15,9 @@ from wolib.grids import Grid, Node
 from wolib.readers import read_campbell, read_dsv, read_miniseed
 from wolib.utils import get_timescale, str_to_date, str_to_timestamp, update_db_status
 
-logging.config.fileConfig("logging.ini")
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
 logger = logging.getLogger("webobs")
 
 
@@ -62,10 +65,10 @@ def set_status(proc):
                         & (np.isfinite(data[k, ch]))
                     )
                     samp += 100 * len(valid[0]) * acq_rate / np.abs(xlim2 - xlim1)
-                if ked.any():
-                    # ked[-1] is the last sample time before LAST_DELAY
-                    if np.isfinite(data[ked[-1], ch]):
-                        last = last + 1
+
+                # ked[-1] is the last sample time before LAST_DELAY
+                if ked.any() and np.isfinite(data[ked[-1], ch]):
+                    last = last + 1
             node.samp = round(samp / nc, 2)
             node.last = round(100 * last / nc)
         node.k = k
@@ -173,7 +176,7 @@ class Proc(Grid):
         self.config_file = path
 
     def __repr__(self):
-        attrs = ", ".join(f"\n  {k}={repr(v)}" for k, v in self.__dict__.items())
+        attrs = ", ".join(f"\n  {k}={v!r}" for k, v in self.__dict__.items())
         return f"Proc({attrs}\n)"
 
 

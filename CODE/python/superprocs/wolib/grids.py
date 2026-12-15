@@ -4,11 +4,14 @@ import logging.config
 import os
 import re
 import sys
+from pathlib import Path
 
 from wolib.config import NODES, read_clb, read_config
 from wolib.utils import safe_eval
 
-logging.config.fileConfig("logging.ini")
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
 logger = logging.getLogger("webobs")
 
 
@@ -57,7 +60,7 @@ class Node:
             self.CLB = {}
 
     def __repr__(self):
-        attrs = ", ".join(f"\n  {k}={repr(v)}" for k, v in self.__dict__.items())
+        attrs = ", ".join(f"\n  {k}={v!r}" for k, v in self.__dict__.items())
         return f"Node({attrs}\n)"
 
 
@@ -83,7 +86,7 @@ class Grid:
                 return node
 
     def __repr__(self):
-        attrs = ", ".join(f"\n  {k}={repr(v)}" for k, v in self.__dict__.items())
+        attrs = ", ".join(f"\n  {k}={v!r}" for k, v in self.__dict__.items())
         return f"Grid({attrs}\n)"
 
 
@@ -92,7 +95,7 @@ class View(Grid):
         super().__init__(name, nodes)
 
     def __repr__(self):
-        attrs = ", ".join(f"\n  {k}={repr(v)}" for k, v in self.__dict__.items())
+        attrs = ", ".join(f"\n  {k}={v!r}" for k, v in self.__dict__.items())
         return f"View({attrs}\n)"
 
 

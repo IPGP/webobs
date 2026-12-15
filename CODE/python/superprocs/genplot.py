@@ -3,6 +3,7 @@ import logging.config
 import os
 import sys
 import time
+from pathlib import Path
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -29,7 +30,9 @@ from wolib.processings import filter_node_data, smooth
 from wolib.read_proc import Proc, get_data_stats
 from wolib.utils import export_csv, graph_parameters, is_ok, str_to_int
 
-logging.config.fileConfig("logging.ini")
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "wolib", "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
 logger = logging.getLogger("webobs")
 
 start_proc_time = time.time()
@@ -76,13 +79,13 @@ cmap = matplotlib.colormaps["brg"]
 pc = 0.35  # Blending parameter between the colormap and white.
 
 graph = graph_parameters(proc)
-for timescale in graph.keys():
+for timescale in graph:
     logger.info(timescale)
     gopts = {k: graph[timescale][k] for k in ("linewidth", "markersize")}
     gopts["linestyle"] = pernode_linestyle
     date_form = get_date_formatter(timescale)
     proc.read_data(timescale)
-    (start_time, end_time) = (proc.start_time, proc.end_time)
+    start_time, end_time = (proc.start_time, proc.end_time)
     for node in proc.nodes:
         channels = channel_height_ratios(pernode_channels, max(node.CLB))
         nc = len(channels)

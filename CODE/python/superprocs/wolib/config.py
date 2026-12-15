@@ -2,12 +2,15 @@ import logging
 import logging.config
 import os
 import re
+from pathlib import Path
 
 import pendulum
 
 from wolib.utils import str_to_float
 
-logging.config.fileConfig("logging.ini")
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
 logger = logging.getLogger("webobs")
 
 
@@ -48,7 +51,7 @@ def set_clb_timestamp(clb, timezone=None):
     if timezone is None:
         timezone = pendulum.local_timezone()
 
-    for k in clb.keys():
+    for k in clb:
         dt = "T".join([clb[k].pop("DATE"), clb[k].pop("TIME")])
         try:
             clb[k]["dt"] = pendulum.parse(dt, tz=timezone).timestamp()
