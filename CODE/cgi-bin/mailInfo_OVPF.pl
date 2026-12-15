@@ -476,9 +476,16 @@ PART1
                   - Signaux GNSS lointains: t&eacute;moin de l'influence de sources de pression profondes &agrave; l'aplomb du volcan.<br/>
         	  - GNSS : Global Navigation Satellite System, syst&egrave;me global de positionnement par satelite.
 	 </p>";
+    $html .= "<h3>Cr&eacute;dits</h3>";
     $html .= "<p>
+                Les actions de l'OVPF-IPGP sont financ&eacute;es par l'Etat (Minist&egrave;re de l'enseignement sup&eacute;rieur et de la recherche et Minist&egrave;re de la transition &eacute;cologique), le CNRS, la R&eacute;gion R&eacute;union et la Pr&eacute;fecture de La R&eacute;union.
+              </p>
+	      <p>
+                Ce bulletin quotidien est distribu&eacute; publiquement. Les informations dans ce bulletin sont &agrave; usage d'information, de p&eacute;dagogie et de surveillance. Elles ne peuvent pas &ecirc;tre utilis&eacute;es &agrave; des fins de publications de recherche sans y faire r&eacute;f&eacute;rence explicitement et sans autorisation de l'OVPF-IPGP. Les donn&eacute;es sismiques et GNSS sont distribu&eacute;es par l'IPGP (Centre de donn&eacute;es : <a href=http://datacenter.ipgp.fr>http://datacenter.ipgp.fr</a> et <a href=http://volobsis.ipgp.fr/data.php>http://volobsis.ipgp.fr/data.php</a>) et par les Services Nationaux d'Observations du CNRS-INSU (<a href=http://seismology.resif.fr>/http://seismology.resif.fr/</a>). Les donn&eacute;es des stations GNSS sont distribu&eacute;es par la plateforme DataTerra (<a href=https://www.poleterresolide.fr/geodesy-plotter>https://www.poleterresolide.fr/geodesy-plotter/</a>)
+              </p>
+	      <p>
                 <strong>Les informations de ce document ne peuvent &ecirc;tre utilis&eacute;es sans y faire explicitement r&eacute;f&eacute;rence.</strong>
-         </p>";
+              </p>";
     $html .= "    </div>";
     $html .= "  </div>";
     $html .= "  </body>";
