@@ -10,14 +10,17 @@ Sections with `!!` prefix must be carefully read in case of upgrade. It usually 
 
 If you have any question which is not answered in the user manual, do not hesitate to write to developpers through the mailing list [webobs-devs@services.cnrs.fr](mailto:webobs-devs@services.cnrs.fr), or start a public discussion thread at [github.com/IPGP/webobs/discussions](https://github.com/IPGP/webobs/discussions).
 
-## v2.9.0 (October 2026)
+## v2.9.1 (December 2026)
 `!!` **PROCS**: need to edit **WEBOBS.rc** to change `PATH_MCC` key to `${ROOT_CODE}/bin/linux-64` value, since former symbolic link has been removed. The scheduler must be restarted to activate the change.
 
 ### New features
 
 1. **Gridmaps request**: a new form allows requests of grid maps, from a selection of grids (view, proc, form, or sefran), to produce maps of nodes, or a single merged map showing all nodes with different markers, colors, etc. The form included a date interval to filter the nodes from their start/end validity dates.
 
-1. **FORMS** have a data completion indicator (number of not empty inputs) for each record, and each column of the data table can be sorted.
+1. **FORMS**:
+    1. have a data completion indicator (number of not empty inputs) for each record, and each column of the data table can be sorted.
+    2. new type of variable CONSTxx to define numerical constants in formulas/
+    3. INPUT type list can include 'dictionary' with INPUTxx columns that will be filled for each item.
 
 1. **GRIDS and NODES** can have multiple projects. A project is now a specific event associated to a creation date, a single author, and a single assignee. Projects appear in the grid node table and can be used as a filter to display only nodes with project. A project can be edited or closed; in that case it is converted to a normal dated event where the assignee becomes one of the operators.
 
@@ -50,6 +53,8 @@ If you have any question which is not answered in the user manual, do not hesita
 1. Fix issues in FORMS formula.
 1. Fix issues in gnss superprocs.
 1. Postboard cannot send email anymore to invalid users. 
+1. Data export in hypomap procs now works again.
+1. "Event Loc" checkbox in sefran3 now works if unchecked (no loc request).
 
 ## v2.8.3b  (August 2026)
 ### New features

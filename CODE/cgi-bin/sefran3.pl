@@ -38,11 +38,10 @@ types of HTML pages:
 
  header=, status= limit=, ref=, yref=, mref=, dref=, high=
 
- hideloc=
-  hide locations of events in hourly sefran view.
-  0: read and display available locations.
-  1: don't read or display locations (quicker).
-  Defaults to the inverted value of MC3_EVENT_DISPLAY_LOC variable from Sefran configuration.
+ evtloc=
+  show locations of events in hourly sefran view.
+  1: read and display available locations (FDSN request for each event).
+  0: don't read or display locations (quicker, default).
 
 =cut
 
@@ -82,8 +81,8 @@ my $mc3    = $cgi->url_param('mc');
 my $id     = $cgi->url_param('id') // "";
 my $header = $cgi->url_param('header') // 1;
 my $status = $cgi->url_param('status') // 0;
-my $evtloc = $cgi->url_param('evtloc') // 0;
 my $trash  = $cgi->url_param('trash') // 0;
+my $evtloc = $cgi->url_param('evtloc') // "";
 my $ref    = $cgi->url_param('ref') // "";
 my $yref   = $cgi->url_param('yref') // "";
 my $mref   = $cgi->url_param('mref') // "";
@@ -97,8 +96,6 @@ my $replay = $cgi->url_param('replay') // 0;
 my $hpx    = $cgi->url_param('hpx') // 0;
 my $limit  = $cgi->url_param('limit');
 
-# $hideloc is read below
-
 # ---- analysis (depouillement) mode ?
 my $dep = 0 ;
 $dep = 1 if ($date && length($date) > 10) ;
@@ -108,9 +105,6 @@ my $s3root = "$WEBOBS{PATH_SEFRANS}/$s3";
 my $s3conf = "$s3root/$s3.conf";
 my %SEFRAN3 = readCfg("$s3conf") if (-f "$s3conf");
 $SEFRAN3{CHANNEL_CONF} //= "$s3root/channels.conf";
-
-my $hideloc = $cgi->url_param('hideloc')
-  // not $SEFRAN3{MC3_EVENT_DISPLAY_LOC} =~ m/^(Y|YES|1)$/i;
 
 # ---- loads MC3 configuration
 $mc3 //= $SEFRAN3{MC3_NAME} // $WEBOBS{MC3_DEFAULT_NAME};
@@ -807,7 +801,7 @@ if ($date) {
             }
             close $fh;
             chomp @mc_evt;
-            %MC = mcinfo($mc_evt[0],1);
+            %MC = mcinfo($mc_evt[0],0);
             $date_nbm = 1 + int(1 + ($MC{duration}*$duration_s{$MC{unit}} + $MC{second})/60);
         } else {
             $date_nbm = $MC3{WINDOW_LENGTH_MINUTE};
@@ -920,7 +914,7 @@ if ($date) {
     print "</td>";
 
     for (reverse @mc_hlist) {
-        my %MC = mcinfo($_,1);
+        my %MC = mcinfo($_,0);
 
         if (($MC{id} > 0 || ($userLevel == 4 && $trash == 1)) && $userLevel >= 1 && (defined $MC{minute} && ($MC{minute} - $Mc) <= $date_nbm)) {
             my $deb_evt;
@@ -1208,7 +1202,7 @@ sub mcinfo
 
     if (defined $_[1] && length($MC{qml}) > 2) {
         $MC{info} .= "<HR><I>SC3 ID: $MC{qml}</I>";
-        if (not $hideloc) {
+        if ($_[1]) {
             my %QML;
             if ($MC3{SC3_EVENTS_ROOT} ne "" && $MC{qml} =~ /[0-9]{4}\/[0-9]{2}\/[0-9]{2}\/.+/) {
                 my ($qmly,$qmlm,$qmld,$sc3id) = split(/\//,$MC{qml});
