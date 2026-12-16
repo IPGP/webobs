@@ -547,9 +547,7 @@ if (%n2n) {
     saveN2N(@lines);
 }
 
-if ($theia_description) {
-    saveTheiaDescription($theia_description);
-}
+saveTheiaDescription($theia_description);
 
 htmlMsgOK("$GRIDType.$GRIDName.$NODEName created/updated");
 
