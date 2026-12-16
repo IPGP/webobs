@@ -157,6 +157,7 @@ my %allNodeGrids = WebObs::Grids::listNodeGrids(node=>$NODEName);
 my $nodepath = "$NODES{PATH_NODES}/$NODEName";
 my $nodefile = "$nodepath/$NODEName.cnf";
 my $n2nfile = "$NODES{FILE_NODES2NODES}";
+my $theia_description_file = "$nodepath/$NODES{SPATH_DOCUMENTS}/theia_description.txt";
 
 # ---- If deleting NODE, do not wait for further information
 #
@@ -266,6 +267,7 @@ my $typeTele  = $cgi->param('pathTrans')   // '';
 if ($typeTele ne "") { $typeTrans = "$typeTrans,$typeTele"; }
 my @SELs      = $cgi->param('SELs');
 my $newnode = $cgi->param('newnode')   // '';
+my $theia_description = $cgi->param('theia_description') // '';
 
 # ---- pre-set actions to be run soon under control of
 # ---- lock-exclusive on the configuration file.
@@ -389,11 +391,6 @@ if ( sysopen(FILE, "$nodefile", O_RDWR | O_CREAT) ) {
     unless (flock(FILE, LOCK_EX|LOCK_NB)) {
         warn "postNODE waiting for lock on $nodefile...";
         flock(FILE, LOCK_EX);
-    }
-
-    # ---- backup conf file (To Be Removed: lifecycle too short)
-    if ( -e $nodefile ) {
-        qx(cp -a $nodefile $nodefile~ 2>&1);
     }
 
     # ---- create NODE's features subdirectory if required
@@ -549,6 +546,11 @@ if (%n2n) {
     }
     saveN2N(@lines);
 }
+
+if ($theia_description) {
+    saveTheiaDescription($theia_description);
+}
+
 htmlMsgOK("$GRIDType.$GRIDName.$NODEName created/updated");
 
 # ---- saving NODE informations in sampling_features tables
@@ -561,18 +563,24 @@ sub saveN2N {
             flock(FILE, LOCK_EX);
         }
 
-        # ---- backup the file (To Be Removed: lifecycle too short)
-        if ( -e $n2nfile ) {
-            qx(cp -a $n2nfile $n2nfile~ 2>&1);
-        }
-
         # ---- actually create the NODE's configuration file and release lock!
         truncate FILE, 0;
         print FILE @_;
         close(FILE);
-
     } else { htmlMsgNotOK("$n2nfile $!") }
+}
 
+sub saveTheiaDescription {
+    if ( sysopen(FILE, "$theia_description_file", O_RDWR | O_CREAT) ) {
+        unless (flock(FILE, LOCK_EX|LOCK_NB)) {
+            warn "postNODE waiting for lock on $theia_description_file...";
+            flock(FILE, LOCK_EX);
+        }
+
+        truncate FILE, 0;
+        print FILE @_;
+        close(FILE);
+    } else { htmlMsgNotOK("$theia_description_file $!") }
 }
 
 # --- return information when OK and registering metadata in the metadata database

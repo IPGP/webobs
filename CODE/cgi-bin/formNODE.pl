@@ -162,6 +162,11 @@ my $usrTheme;
 my @usrTopic;
 my $usrLineage;
 my $usrShpFile;
+my $theiaDesc = $usrDesc;
+my $nodepath = "$NODES{PATH_NODES}/$NODEName";
+my $theia_description_file = "$nodepath/$NODES{SPATH_DOCUMENTS}/theia_description.txt";
+my @theiaDesc = readFile($theia_description_file);
+my $theiaDesc = join("", @theiaDesc);
 
 #      Transmission
 my ($usrTrans,@usrTele) = split(/,| |\|/,$NODE{TRANSMISSION});
@@ -1021,7 +1026,7 @@ for (@feat) {
     my @fnlist = grep(/$pat/,@n2n);
     my $fn = join(',',@fnlist);
     $fn =~ s/$NODEName\|$_\|//g;
-    print "<INPUT size=\"30\" onMouseOut=\"nd()\" value=\"$fn\" name=\"$_\" onmouseover=\"overlib('".js($__{help_creationstation_n2n})."')\"><BR>";
+    print "<INPUT size=\"30\" onMouseOut=\"nd()\" value=\"$fn\" name=\"feature_$_\" onmouseover=\"overlib('".js($__{help_creationstation_n2n})."')\"><BR>";
 }
 
 print "</FIELDSET>";
@@ -1161,13 +1166,19 @@ if ($theia_selected) {
             print "<OPTION value=\"$_\">$_</option>\n";
         }
     }
-    print "</SELECT><BR>";
+    print "</SELECT><BR><BR>";
+
+    # --- DESCRIPTION
+    print "<LABEL style=\"width:80px\" for=\"theia_description\">$__{'Description:'}</LABEL>";
+    print "<TEXTAREA rows=\"6\" onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{help_creationstation_theia_description})."')\""
+          ." cols=\"60\" name=\"theia_description\" id=\"theia_description\">$theiaDesc</TEXTAREA><BR><BR>\n";
 
     # --- Lineage
     print "<LABEL style=\"width:80px\" for=\"alias\">$__{'Lineage'}:</LABEL>";
     print "<INPUT size=\"40\" onMouseOut=\"nd()\" value=\"$usrLineage\" onmouseover=\"overlib('".js($__{help_creationstation_lineage})."')\" size=\"8\" name=\"lineage\" id=\"lineage\">&nbsp;&nbsp;<BR>";
     print "</DIV>";
     print "</FIELDSET>";
+
 } # fin THEIA
 else {
     print "<INPUT type=\"hidden\" id=theiaChecked>";

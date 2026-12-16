@@ -274,16 +274,6 @@ unless(flock(FILE, LOCK_EX|LOCK_NB)) {
     flock(FILE, LOCK_EX);
 }
 
-# Backup the configuration file (To Be Removed: lifecycle too short)
-local $File::Copy::Recursive::CopyLink = 0;
-if (copy($gridConfFile, "$gridConfFile~") != 1) {
-
-    # Unable to backup of the configuration file
-    close(FILE);
-    htmlMsgNotOK("postGRID: couldn't backup $gridConfFile");
-    exit;
-}
-
 # Write the updated configuration to the configuration file
 truncate(FILE, 0);
 seek(FILE, 0, SEEK_SET);

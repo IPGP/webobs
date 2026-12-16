@@ -281,6 +281,7 @@ my @datasets;
 foreach (@selected_nodes) {
     print "$_\n";
     chomp($_);
+
     $stmt = qq(SELECT * FROM datasets WHERE datasets.identifier = '$_';);
     $sth = $dbh->prepare($stmt);
     $sth->execute() or die $DBI::errstr;
@@ -292,6 +293,7 @@ foreach (@selected_nodes) {
         my %G = readProc($GRIDName);
         my %NODE = %{$S{$NODEName}};
         my %GRID = $G{$GRIDName} ? %{$G{$GRIDName}} : ("THEIA_SELECTED_TS" => "all");
+        my $nodepath = "$NODES{PATH_NODES}/$NODEName";
 
         my $topicCategories = (split '_', $row[2])[0];
         my @topicCategories;
@@ -324,6 +326,15 @@ foreach (@selected_nodes) {
           );
 
         my $desc = $NODE{"$GRIDType.$GRIDName.DESCRIPTION"};
+        my $td_file = "$nodepath/$NODES{SPATH_DOCUMENTS}/theia_description.txt";
+        if ( -e $td_file ) {
+            open(my $fh, '<', $td_file) or die "Impossible d'ouvrir '$td_file' : $!";
+            local $/;
+            $desc = <$fh>;
+            close($fh);
+            $desc =~ s/\r?\n$//;
+        }
+
         my %metadata = (
             title => decode("utf8", $row[1]),
             datasetLineage => $row[4],
@@ -331,9 +342,9 @@ foreach (@selected_nodes) {
             topicCategories => \@topicCategories,
             inspireTheme => (split '_inspireTheme:', $row[2])[1],
             spatialExtent => \%spatialExtent,
+            description => u2l($desc),
           );
         $metadata{'inspireTheme'} =~ s/(\r\n)//g;
-        $metadata{'description'} = u2l($desc);
 
         my %dataset = (
             datasetId => $row[0],

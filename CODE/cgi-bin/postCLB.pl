@@ -153,9 +153,6 @@ if ( sysopen(FILE, "$fileDATA", O_RDWR | O_CREAT) ) {
         flock(FILE, LOCK_EX);
     }
 
-    # ---- backup file (To Be Removed: lifecycle too short to be used )
-    if (-e $fileDATA) { qx(cp -a $fileDATA $fileDATA~ 2>&1); }
-
     # ---- rewrite all file from previously built '@donnees'
     if ( $? == 0 ) {
         truncate(FILE, 0);
