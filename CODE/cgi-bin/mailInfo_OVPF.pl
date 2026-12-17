@@ -408,19 +408,19 @@ PART1
     $html .= "<p>S&eacute;isme volcano-tectonique sommital de plus grande magnitude du $dateEndFrench :<br/>";
     $html .= "<ul>";
     $html .= "<li>Dur&eacute;e : $stat_max_duration_summit s</li>";
-    $html .= "<li>Magnitude de dur&eacute;e : $stat_max_magnitude_summit</li>";
+    $html .= "<li>Magnitude : $stat_max_magnitude_summit</li>";
     $html .= "</ul>";
     $html .= "<p><b>- Nombre de s&eacute;ismes volcano-tectoniques (VT) profonds du $dateEndFrench : $comptabilisesVT_deep</b><br/>";
     $html .= "<p>S&eacute;isme volcano-tectonique profond de plus grande magnitude du $dateEndFrench :<br/>";
     $html .= "<ul>";
     $html .= "<li>Dur&eacute;e : $stat_max_duration_deep s</li>";
-    $html .= "<li>Magnitude de dur&eacute;e : $stat_max_magnitude_deep</li>";
+    $html .= "<li>Magnitude : $stat_max_magnitude_deep</li>";
     $html .= "</ul>";
     $html .= "<p><b>- Nombre de s&eacute;ismes locaux (en dehors du massif du Piton de la Fournaise) du $dateEndFrench : $comptabilisesLOC</b><br/></p>";
     $html .= "<p>S&eacute;isme local de plus grande magnitude du $dateEndFrench :<br/>";
     $html .= "<ul>";
     $html .= "<li>Dur&eacute;e : $stat_max_duration_loc s</li>";
-    $html .= "<li>Magnitude de dur&eacute;e : $stat_max_magnitude_loc</li>";
+    $html .= "<li>Magnitude : $stat_max_magnitude_loc</li>";
     $html .= "</ul>";
     $htmlOutput .= $html;
     $htmlBrowser .= $html;
@@ -611,7 +611,7 @@ PART3
       <p>
         <ul>
           <li>Dur&eacute;e : $stat_max_duration_summit s</li>
-          <li>Magnitude de dur&eacute;e : $stat_max_magnitude_summit</li>
+          <li>Magnitude : $stat_max_magnitude_summit</li>
         </ul>
       </p>
       </p>
@@ -623,7 +623,7 @@ PART4
       <p>
         <ul>
           <li>Dur&eacute;e : $stat_max_duration_deep s</li>
-          <li>Magnitude de dur&eacute;e : $stat_max_magnitude_deep</li>
+          <li>Magnitude : $stat_max_magnitude_deep</li>
         </ul>
       </p>
       </p>
@@ -633,7 +633,7 @@ PART4
       <p>
         <ul>
           <li>Dur&eacute;e : $stat_max_duration_loc s</li>
-          <li>Magnitude de dur&eacute;e : $stat_max_magnitude_loc</li>
+          <li>Magnitude : $stat_max_magnitude_loc</li>
         </ul>
       </p>
 PART4A
