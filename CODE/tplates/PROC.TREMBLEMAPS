@@ -47,6 +47,8 @@ LOGO_FILE|$WEBOBS{ROOT_CODE}/icons/ipgp/logo_OVS160_noalpha.png
 LOGO2_FILE|$WEBOBS{ROOT_CODE}/icons/ipgp/logo_b3r.jpg
 COPYRIGHT|IPGP
 COPYRIGHT2|
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 
 DEM_SRTM1|N
 # optional user-defined DEM (Arcinfo format, lat/lon, overwrites SRTM/ETOPO default)

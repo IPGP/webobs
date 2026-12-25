@@ -76,6 +76,8 @@ EVENTS_FILE|$WEBOBS{ROOT_CONF}/events_World.conf
 PAPER_SIZE|
 # graphical density for PNG outputs (in pixel per inches)
 PPI|100
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 # landscape format for all outputs
 LANDSCAPE|NO
 # makes a PDF file for each graph (in addition to PNG, EPS and JPG thumbnail)

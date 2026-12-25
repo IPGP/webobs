@@ -94,8 +94,12 @@ EVENTS_FILE|$WEBOBS{ROOT_CONF}/events_World.conf
 PAPER_SIZE|
 # graphical density for PNG outputs (in pixel per inches)
 PPI|100
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 # landscape format for all outputs
 LANDSCAPE|NO
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 # maximum number of subplots in a standard page height
 PAGE_MAX_SUBPLOT|8
 # plot grid for all axes

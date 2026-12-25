@@ -73,6 +73,8 @@ EVENTS_FILE|$WEBOBS{ROOT_CONF}/events_World.conf
 
 # graphical density for PNG outputs (in pixel per inches)
 PPI|100
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 # exports text data files
 EXPORTS|NO
 EXPORT_HEADER_NODE_KEYLIST|FID,NAME,LAT_WGS84,LON_WGS84,ALTITUDE,URL

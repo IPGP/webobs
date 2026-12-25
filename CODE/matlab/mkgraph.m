@@ -20,7 +20,7 @@ function varargout = mkgraph(WO,f,P,OPT);
 %
 %	Authors: F. Beauducel - D. Lafon, WEBOBS/IPGP
 %	Created: 2002-12-03 in Gourbeyre, Guadeloupe
-%	Updated: 2026-12-01
+%	Updated: 2026-12-25
 
 
 set(gcf, 'Visible', 'off');
@@ -36,7 +36,7 @@ wosystem(sprintf('mkdir -p %s',ptmp));
 convert = field2str(WO,'PRGM_CONVERT','magick');
 convertopt = field2str(WO,'CONVERT_COLORSPACE','-colorspace sRGB');
 ps2pdf = field2str(WO,'PRGM_PS2PDF','ps2pdf');
-thumbnailheight = field2num(WO,'MKGRAPH_THUMBNAIL_HEIGHT',112);
+thumbnailheight = field2num(P,'THUMBNAIL_HEIGHT_PIXEL',field2num(WO,'MKGRAPH_THUMBNAIL_HEIGHT',112),'notempty');
 timestamp = field2num(WO,'MKGRAPH_TIMESTAMP',6);
 flogo1 = field2str(P,'LOGO_FILE');
 hlogo1 = field2num(P,'LOGO_HEIGHT',.04);

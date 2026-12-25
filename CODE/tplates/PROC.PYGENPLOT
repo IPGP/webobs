@@ -115,6 +115,8 @@ LOGO2_HEIGHT|0.11
 # optional secondary copyright
 #COPYRIGHT2|IPGP
 COPYRIGHT2|IPGP
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 # exports text data files
 EXPORTS|YES
 

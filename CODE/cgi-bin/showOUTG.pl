@@ -501,7 +501,9 @@ if ($QryParm->{'ts'} eq 'map') {
                     $month0 = $month;
                 }
                 my $thumb = "";
-                if ($WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT} > 0) {
+                if ($GRID{THUMBNAIL_HEIGHT_PIXEL} > 0) {
+                    $thumb = "; height:$GRID{THUMBNAIL_HEIGHT_PIXEL}px";
+                } elsif ($WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT} > 0) {
                     $thumb = "; height:$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}px";
                 }
                 my $target = $EVENTid;

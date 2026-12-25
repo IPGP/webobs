@@ -5,10 +5,10 @@
 # See $WEBOBS{ROOT_CODE}/matlab/superprocs/tremblemaps.m for further information.
 
 # name of the PROC
-NAME|Rapports séisme ressenti B3
+NAME|Rapports sï¿½isme ressenti B3
 
 # description of what the proc does
-DESCRIPTION|Rapports séisme ressenti B3 (FR)
+DESCRIPTION|Rapports sï¿½isme ressenti B3 (FR)
 
 # proc TYPE and OWNER code (see OWNERS.conf for OWNCODEs)
 RAWFORMAT|quakes
@@ -50,6 +50,8 @@ LOGO_FILE|$WEBOBS{ROOT_CODE}/icons/ipgp/logo_OVS160_noalpha.png
 LOGO2_FILE|$WEBOBS{ROOT_CODE}/icons/ipgp/logo_b3r.jpg
 COPYRIGHT|MyCopyright
 COPYRIGHT2|
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 
 DEM_SRTM1|N
 # optional user-defined DEM (Arcinfo format, lat/lon, overwrites SRTM/ETOPO default)
@@ -87,7 +89,7 @@ CITIES_RADIUS_KM|1
 # see CODE/matlab/gmpe.m and gmice.m for valid laws
 GMPE|beauducel09
 GMICE|gr42
-REFERENCES|Loi d'atténuation B-Cube [Beauducel et al., 2011]
+REFERENCES|Loi d'attï¿½nuation B-Cube [Beauducel et al., 2011]
 # colormap for intensities
 COLORMAP|jet
 COLORMAP_ALPHA|0,1
@@ -123,23 +125,23 @@ WATERMARK_AUTO|AUTOMATIQUE
 WATERMARK|
 
 # report text content
-TITLE1|Rapport préliminaire de séisme concernant
+TITLE1|Rapport prï¿½liminaire de sï¿½isme concernant
 TITLE2|${AREA}
 SUBTITLE1|{\bfObservatoire Volcanologique et Sismologique de Guadeloupe - IPGP}
-SUBTITLE2|Le Houëlmont - 97113 Gourbeyre - Guadeloupe (FWI)
+SUBTITLE2|Le Houï¿½lmont - 97113 Gourbeyre - Guadeloupe (FWI)
 SUBTITLE3|Tï¿½l: +590 (0)590 99 11 33 - Fax: +590 (0)590 99 11 34 - infos@ovsg.univ-ag.fr - www.ipgp.fr
-REPORT_DATE|Paris, $report_date à $report_time (locale)
+REPORT_DATE|Paris, $report_date ï¿½ $report_time (locale)
 EVENT_TITLE1|Magnitude $quake_magnitude, $quake_latitude, $quake_longitude, profondeur $quake_depth
 EVENT_TITLE2|$long_date $time
-LIST_TITLE1|{\bfIntensités probables moyennes}
+LIST_TITLE1|{\bfIntensitï¿½s probables moyennes}
 LIST_TITLE2|{\bf(et maximales)}
 LIST_OUTOF|{\bfHors ${AREA}}
 LIST_UNFELT1|non ressenti dans les communes
 LIST_UNFELT2|de ${AREA}
-TABLE_HEADERS|Perception Humaine,Dégâts Potentiels,Accélérations (mg),Intensités EMS98
+TABLE_HEADERS|Perception Humaine,Dï¿½gï¿½ts Potentiels,Accï¿½lï¿½rations (mg),Intensitï¿½s EMS98
 TABLE_WHITE_MSK|10:12
-FOOTNOTE1|(*) {\bfmg} = "milli gé" est une unité d'accélération correspondant au millième de la pesanteur terrestre
-FOOTNOTE2|La ligne pointillée délimite la zone où le séisme a pu être potentiellement ressenti.
+FOOTNOTE1|(*) {\bfmg} = "milli gï¿½" est une unitï¿½ d'accï¿½lï¿½ration correspondant au milliï¿½me de la pesanteur terrestre
+FOOTNOTE2|La ligne pointillï¿½e dï¿½limite la zone oï¿½ le sï¿½isme a pu ï¿½tre potentiellement ressenti.
 LESS_1KM_TEXT|moins de 1 km
 ADDITIONAL_TEXT|
 
@@ -159,6 +161,6 @@ TRIGGER_SUBJECT|SEISME RESSENTI
 TRIGGER_DEPARTMENT|
 TRIGGER_AGENCY|
 REPORT_EMAIL|
-REPORT_SUBJECT|[OVS-IPGP] Séisme ressenti
-REPORT_FOOTNOTE|Si vous avez ressenti ce séisme, merci de témoigner sur le site du BCSF à l'adresse suivante : www.franceseisme.fr
+REPORT_SUBJECT|[OVS-IPGP] Sï¿½isme ressenti
+REPORT_FOOTNOTE|Si vous avez ressenti ce sï¿½isme, merci de tï¿½moigner sur le site du BCSF ï¿½ l'adresse suivante : www.franceseisme.fr
 

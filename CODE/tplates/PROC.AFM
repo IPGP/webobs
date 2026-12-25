@@ -77,6 +77,8 @@ DISPLAY_AUTOREFRESH_SECONDS|3600
 PPI|100
 # landscape format for all outputs
 LANDSCAPE|N
+# thumbnails height (px)
+THUMBNAIL_HEIGHT_PIXEL|$WEBOBS{MKGRAPH_THUMBNAIL_HEIGHT}
 
 # exports text data files
 EXPORTS|YES
