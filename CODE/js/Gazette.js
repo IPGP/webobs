@@ -140,12 +140,9 @@ function openPopup(el, id) {
             form.STARTTIME.value = d.STARTTIME;
             form.ENDDATE.value = d.ENDDATE;
             form.ENDTIME.value = d.ENDTIME;
-            form.OTHERS.innerHTML = d.OTHERS;
-            form.OTHERS.value = form.OTHERS.innerHTML;
-            form.PLACE.innerHTML = d.PLACE;
-            form.PLACE.value = form.PLACE.innerHTML;
-            form.SUBJECT.innerHTML = d.SUBJECT;
-            form.SUBJECT.value = form.SUBJECT.innerHTML;
+            form.OTHERS.value = d.OTHERS || "";
+            form.PLACE.value = d.PLACE || "";
+            form.SUBJECT.value = d.SUBJECT || "";
             $("option", form.CATEGORY).prop("selected", false);
             $('option[value=' + d.CATEGORY + ']', form.CATEGORY).prop("selected", true);
             $.each(gazette_usrI, function(val, text) {
