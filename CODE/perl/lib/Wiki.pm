@@ -224,17 +224,11 @@ sub wiki {
     $txt =~ s/>\n/>/g;
     $txt =~ s/<BR>\n/\n/ig;
 
-    # --- ====small heading====  ==> <h4>small heading</h4>
-    #was: $txt =~ s/\=\=\=\=(.*?)\=\=\=\=\n/<H4>$1<\/H4>/g;
-    $txt =~ s/\=\=\=\=(.*?)\=\=\=\=/<H4>$1<\/H4>/g;
-
-    # --- ===medium heading===  ==> <h3>medium heading</h3>
-    #was: $txt =~ s/\=\=\=(.*?)\=\=\=\n/<H3>$1<\/H3>/g;
-    $txt =~ s/\=\=\=(.*?)\=\=\=/<H3>$1<\/H3>/g;
-
-    # --- ==large heading==  ==> <h2>large heading</h2>
-    #was: $txt =~ s/\=\=(.*?)\=\=\n/<\/BLOCKQUOTE><H2>$1<\/H2><BLOCKQUOTE>/g;
-    $txt =~ s/\=\=(.*?)\=\=/<H2>$1<\/H2>/g;
+    # --- headings level 1 to 4  ==> <Hn>heading</Hn>
+    for my $level (reverse 1..4) {
+        my $pattern = "\={$level}(.*?)\={$level}\\s*\\n";
+        $txt =~ s/$pattern/<H$level>$1<\/H$level>/g;
+    }
 
 # --- \n ==> <br> (after this substitution, no more \n so syntax applies to multiple lines)
     $txt =~ s/\n/<BR>/g;
@@ -405,7 +399,7 @@ Francois Beauducel, Didier Lafon
 
 =head1 COPYRIGHT
 
-Webobs - 2012-2016 - Institut de Physique du Globe Paris
+WebObs - 2012-2026 - Institut de Physique du Globe Paris
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

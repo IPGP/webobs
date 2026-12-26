@@ -1,4 +1,5 @@
 <div class="emphase-frame" style="text-align: center;">
+<!--
   <h3 class="emphase-title">Real-time volcano cameras</h3>
    <A href="https://www.ipgp.fr/volcanoweb/guadeloupe/Cameras/soufriere.jpg">
       <IMG src="https://www.ipgp.fr/volcanoweb/guadeloupe/Cameras/soufriere.jpg" height="100" border="1" onMouseOut="nd()" onMouseOver="overlib('La Soufrière volcano (Guadeloupe) in real-time',CAPTION,'Updated every 5 minutes')"></A>
@@ -9,6 +10,7 @@
       <IMG src="https://www.ipgp.fr/volcanoweb/reunion/Cameras/CameraBory.jpg" height="90" border="1" onMouseOut="nd()" onMouseOver="overlib('Piton de la Fournaise volcano (from Cratère Bory) in real time',CAPTION,'Updated every 5 minutes')"></A>
    <A href="https://www.ipgp.fr/volcanoweb/reunion/Cameras/CameraBert.jpg">
       <IMG src="https://www.ipgp.fr/volcanoweb/reunion/Cameras/CameraBert.jpg" height="90" border="1" onMouseOut="nd()" onMouseOver="overlib('Piton de la Fournaise volcano (from Piton de Bert) in real time',CAPTION,'Updated every 5 minutes')"></A>
+-->
 </div>
 
 <!-- This is an example of presentation frames -->
