@@ -769,8 +769,8 @@ print qq[</td>
 <table style="border: 0" >
   <tr>
     <td style="border: 0" valign="top">
-        <fieldset>
-        <legend>$__{'Where, When, and Who'}</legend>
+        <fieldset class='fieldset1'>
+        <legend class='legend1'>$__{'Where, When, and Who'}</legend>
         <p class="parform" align=\"right\">
 ];
 
@@ -840,14 +840,20 @@ foreach (@columns) {
         print "</TD>\n<TD style=\"border:0\" valign=\"top\">";
     }
     foreach my $fieldset (split(/[, ]/, $FORM{$_})) {
-        print "<fieldset><legend>".$FORM{"$fieldset\_NAME"}."</legend>";
+        print "<fieldset class='fieldset1'><legend class='legend1'>".$FORM{"$fieldset\_NAME"}."</legend>";
         print "<table width=\"100%\"><tr>";
         my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$fieldset\_CELLS"});
         my $row = ($fsdir =~ /ROWS/i ? "1":"0"); # true if splitted into rows
         my $dlm = ($row ? "&emsp;&emsp; ":"<BR>");
         foreach my $fs (1..$fscells) {
-            print qq(<td style="border:0" valign="top"><p class="parform" align="right">);
             my $fsc = sprintf("$fieldset\_C%02d", $fs);
+            my $fsc_name = $FORM{"$fsc\_NAME"};
+            print "<td style='border:0' valign='top'>";
+            if (!$row) {
+                print "<fieldset class='fieldset2'>";
+                print "<legend class='legend2'>$fsc_name</legend>" if ($fsc_name ne "");
+            }
+            print qq(<p class="parform" align="right">);
             foreach my $Field (split(/[, ]/, $FORM{$fsc})) {
                 push(@displayed_fields,$Field);
                 my $name = $FORM{"$Field\_NAME"};
@@ -867,13 +873,9 @@ foreach (@columns) {
                 if ($field =~ /^input/ && $type =~ /^list/) {
                     my %list = extract_list($type,$form);
                     my @list_keys = sort { $list{$a}{'_SO_'} <=> $list{$b}{'_SO_'} } keys %list;
-                    my @list_2keys = keys(%{$list{(keys %list)[0]}});
+                    my @list_2keys = sort keys(%{$list{(keys %list)[0]}});
                     $hlp = ($help ne "" ? $help:"$__{'Select a value for'} $Field");
 
-                    # if list contains INPUT column (dictionnary), print a fieldset for selection and automatic INPUTS
-                    if (grep {$_ =~ /^INPUT/} @list_2keys) {
-                        print "<fieldset>";
-                    } 
                     # if list contains an icon column (HoH), displays radio button instead of select list
                     if ($list{$list_keys[0]}{icon}) {
                         print "$txt =";
@@ -889,17 +891,20 @@ foreach (@columns) {
                             onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\" $multi><option value=\"\"></option>";
                         for (@list_keys) {
                             my $nam = ($list{$_}{name} ? $list{$_}{name}:$list{$_}{value});
-                            my $selected = ( $prev_inputs{$field} =~ /^$_$/ ? "selected" : "" );
+                            my $selected = ( $prev_inputs{$field} eq "$_" ? "selected" : "" );
                             print qq(<option value="$_" $selected>$nam</option>);
                         }
                         print "</select>$dlm";
                     }
+                    # if list contains INPUT column (dictionnary), print a fieldset for selection and automatic INPUTS
                     if (grep {$_ =~ /^INPUT/} @list_2keys) {
+                        print "<fieldset class='fieldset3'>";
                         foreach (@list_2keys) {
                             if (/^INPUT/) {
                                 my $inp = lc($_);
-                                print "<P>&emsp;&emsp;<B>".$FORM{"$_\_NAME"}."</B> (".$FORM{"$_\_UNIT"}.") = "
-                                     ."<input name=\"$inp\" value=\"$prev_inputs{$inp}\" readOnly class=inputNumNoEdit></P>\n";
+                                print "<P class='margin: 1px' align='right'><B>".$FORM{"$_\_NAME"}."</B> = "
+                                     ."<input name=\"$inp\" value=\"$prev_inputs{$inp}\" readOnly class=inputNumNoEdit
+                                     onMouseOut=\"nd()\" onmouseover=\"overlib('".js("$_ = from $Field list")."')\"> ".$FORM{"$_\_UNIT"}."&nbsp;</P>\n";
                                 push(@displayed_fields,$_);
                             }
                         }
@@ -990,7 +995,7 @@ foreach (@columns) {
                     my @msgs = ("a latitude", "a northern error", "a longitude", "an eastern error", "an elevation", "an elevation error");
                     my @msgu = ("decimal degrees", "meters", "decimal degrees", "meters", "meters", "meters");
                     my @units = ("°N", "m", "°E", "m", "m", "m");
-                    print "<fieldset><table>";
+                    print "<fieldset class='fieldset3'><table>";
                     foreach my $j (0 .. scalar(@columns_geoloc) - 1) {
                         print $j % 2 eq 0 ? "<tr>" : "";
                         $hlp = ($help ne "" ? $help:"$__{'Enter '.$msgs[$j].' (in '.$msgu[$j].') for'} $Field");
@@ -1000,7 +1005,8 @@ foreach (@columns) {
                             onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\"></td>";
                         print $j % 2 eq 1 ? "</tr>" : "";
                     }
-                    print "</table></fieldset>";
+                    print "</table>";
+                    print "</fieldset>" if (!$row);
                     print qq(<input type="hidden" name="$field">);
 
                 # --- INPUT type 'udate'
@@ -1039,7 +1045,7 @@ foreach (@columns) {
                     print qq(<input type="hidden" name="$field">\n);
                 }
             }
-            print "</p></td>";
+            print "</p></fieldset></td>";
             print "</tr>\n<tr>" if ($row && $fs ne $fscells);
         }
         print "</tr></table></fieldset>\n";
@@ -1124,7 +1130,7 @@ __END__
 
 =head1 AUTHOR(S)
 
-Lucas Dassin, François Beauducel, Jérôme Touvier
+Lucas Dassin, François Beauducel, Jérôme Touvier, Ash Desimeur
 
 =head1 COPYRIGHT
 

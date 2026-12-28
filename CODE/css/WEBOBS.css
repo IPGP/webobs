@@ -645,9 +645,33 @@ table.Dcalnd a:hover {
     text-align: right;
     padding-top: 3px;
 }
-#theform legend {
+#theform .fieldset1 {
+    border: 2px solid #aaaaaa;
+    border-radius: 5px;
+    padding: 5px;
+    margin: 5px 0;
+}
+#theform .fieldset2 {
+    border: 1px solid #aaaaaa;
+    border-radius: 5px;
+    padding: 3px;
+    margin: 3px 0;
+}
+#theform .fieldset3 {
+    border: 1px dashed #aaaaaa;
+    border-radius: 3px;
+    padding: 2px;
+    margin: 2px 0;
+    background-color: #eeeeee;
+}
+#theform .legend1 {
     color: #8db8e6;
     font-size: 10pt;
+    font-weight: bold;
+}
+#theform .legend2 {
+    color: #aaaaaa;
+    font-size: 8pt;
     font-weight: bold;
 }
 #theform input[type="button"]:hover {
@@ -664,6 +688,12 @@ table.Dcalnd a:hover {
     font-family: monospace;
     font-size: 100%;
 }
+
+/* fieldset delimiter <td> */
+.fsdelim {
+    background-color: #eeeeee;
+}
+
 /* Styles for FLOT Javascript graphs */
 .legendLabel {
     /*font-size:11pt;*/

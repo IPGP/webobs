@@ -79,8 +79,9 @@ my @columns_udate = ("date", "date_min", "yce", "yce_min");
 
 my $title = $FORM{NAME} ? $FORM{NAME}:$FORM{DESCRIPTION};
 my $sort = isok($FORM{SORT_ASCENDING}) ? "ASC":"DESC";
-my $comp_color = $FORM{COMPLETION_COLOR} ? $FORM{COMPLETION_COLOR}:"#339933";
-my $comp_width = $FORM{COMPLETION_WIDTH} ? $FORM{COMPLETION_WIDTH}:"5px";
+my $disp_sigdig = $FORM{DISPLAY_SIGNIFICANT_DIGIT} // 4;
+my $comp_color = $FORM{COMPLETION_COLOR} // "#339933";
+my $comp_width = $FORM{COMPLETION_WIDTH} // "5px";
 
 # ---- DateTime inits ----------------------------------------
 my $Ctod  = time();  my @tod  = localtime($Ctod);
@@ -467,6 +468,7 @@ my $aliasSite;
 my $nameSite;
 
 my @colnam;
+my @colnam1;
 my @colnam2;
 my %colspan;
 
@@ -566,11 +568,7 @@ for (my $j = 0; $j <= $#rows; $j++) {
 
         my $res = eval($formula);
         if ($res ne "") {
-            if ($size > 0) {
-                $fields{lc($_)} = roundsd($res, $size - 3); # results is rounded with $size-3 digits
-            } else {
-                $fields{lc($_)} = $res; # hidden formula
-            }
+            $fields{lc($_)} = $res; # hidden formula
         } else {
             $fields{lc($_)} = "NaN";
         }
@@ -616,7 +614,7 @@ for (my $j = 0; $j <= $#rows; $j++) {
     for (my $f = 0; $f <= $#fieldsets; $f++) {
         my $fs = $fieldsets[$f];
         my $nb_fields = $#{$field_names[$f]} + 1;
-        $text .= "<TD></TD>" if ($nb_fields > 0 && (!isok($FORM{$fs.'_TOGGLE'}) || $QryParm->{lc($fs)})); # begin of fieldset
+        $text .= "<TD class='fsdelim'></TD>" if ($nb_fields > 0 && (!isok($FORM{$fs.'_TOGGLE'}) || $QryParm->{lc($fs)})); # begin of fieldset
         for (my $n = 0; $n < $nb_fields; $n++) {
             my $Field = $field_names[$f][$n];
             my $field = lc($Field);
@@ -640,6 +638,7 @@ for (my $j = 0; $j <= $#rows; $j++) {
             if (grep(/^$field$/i, @formulas)) {
                 $opt = " class=\"tdResult\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($fullformulas{$field})."',CAPTION,'$field')\"";
             }
+            # --- input/output threshold
             if (grep(/^$Field$/, @thresh) ) {
                 my @tv = split(/[, ]/,$FORM{$Field."_THRESHOLD"});
                 if (abs($fields{$field}) >= $tv[0] && abs($fields{$field}) < $tv[1]) {
@@ -732,6 +731,13 @@ for (my $j = 0; $j <= $#rows; $j++) {
                 $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js(join('<br>',@uname))."')\"";
                 $csvTxt .= "".join(", ",@unam)."".$dlm;
             }
+
+            # italics for NaN
+            $val = "<I>NaN</I>" if ($val eq "NaN");
+            # rounds displayed value if numeric
+            if ($val ne "" && $val =~ /^[+-]?\d+\.?\d*$/) {
+                $val = roundsd($val, $disp_sigdig);
+            }
             $text .= "<TD align=center $opt>$val</TD>\n" if (!isok($FORM{$fs.'_TOGGLE'}) || $QryParm->{lc($fs)});
             if ($FORM{$Field."_TYPE"} =~ /^numeric|^formula|^$/) {
                 $csvTxt .= "$fields{$field}".$dlm;
@@ -748,38 +754,42 @@ for (my $j = 0; $j <= $#rows; $j++) {
         $rem =~ s/"/&quot;/g;
         $remTxt = "<TD onMouseOut=\"nd()\" onMouseOver=\"overlib('".htmlspecialchars($rem,$re)."',CAPTION,'Observations $aliasSite')\"><IMG src=\"/icons/attention.gif\" border=0></TD>";
     }
-    $text .= "$remTxt</TR>\n";
+    $text .= "<TD></TD>$remTxt</TR>\n";
 }
 
-# makes the table header
+# --- makes the table header
 my $ci; # column index
-$header = "<TR><TH rowspan=2>";
+
+# first row (fieldset names)
+$header = "<TR><TH rowspan=3>";
 if ($clientAuth > 1) {
     my $form_url = URI->new("/cgi-bin/formGENFORM.pl");
     $form_url->query_form('form' => $form, 'site' => $QryParm->{'node'}, 'return_url' => $return_url, 'action' => 'new');
     $header .= "<A href=\"$form_url\"><IMG src=\"/icons/new.png\" border=\"0\" title=\"$__{'Enter a new record'}\"></A>";
 }
-$header .= "</TH>\n";
-$header .= "<TH rowspan=2 width='${comp_width}px' onclick=\"sortTable('t1',0)\"><IMG src='/icons/sort_both.svg'></TH>\n";
+$header .= "<TH rowspan=3 width='${comp_width}px' onclick=\"sortTable('t1',0)\"><IMG src='/icons/sort_both.svg'></TH>\n";
 if ($starting_date) {
     $header .= "<TH colspan=3>$__{'Sampling Interval'}";
     $ci = 4;
 } else {
-    $header .= "<TH rowspan=2 onclick=\"sortTable('t1',1)\"><IMG src='/icons/sort_both.svg'>$__{'Sampling Date'}";
+    $header .= "<TH rowspan=3 onclick=\"sortTable('t1',1)\"><IMG src='/icons/sort_both.svg'>$__{'Sampling Date'}";
     $ci = 2;
 }
 $header .= " <I>(UTC".sprintf("%+03d",$FORM{TZ}).")</I></TH>\n";
-$header .= "<TH rowspan=2 onclick=\"sortTable('t1',$ci)\"><IMG src='/icons/sort_both.svg'>$__{'Site'}</TH>\n";
+$header .= "<TH rowspan=3 onclick=\"sortTable('t1',$ci)\"><IMG src='/icons/sort_both.svg'>$__{'Site'}</TH>\n";
 $ci++;
-$header .= "<TH rowspan=2 onclick=\"sortTable('t1',$ci)\"><IMG src='/icons/sort_both.svg'>$__{'Oper'}</TH>\n";
+$header .= "<TH rowspan=3 onclick=\"sortTable('t1',$ci)\"><IMG src='/icons/sort_both.svg'>$__{'Oper'}</TH>\n";
 foreach(@colnam) {
-    $header .= "<TH rowspan=2></TH><TH colspan=$colspan{$_}>$_</TH>\n";
+    $header .= "<TH rowspan=3 class='fsdelim'></TH><TH colspan=$colspan{$_}>$_</TH>\n";
 }
-$header .= "<TH rowspan=2></TH></TR>\n"; # end with comment column
+$header .= "<TH rowspan=3 class='fsdelim'></TH><TH rowspan=3></TH></TR>\n"; # end with comment column
+
+# second row (fieldset cell names)
+$header .= "<TR>";
 if ($starting_date) {
-    $header .= "<TH align=left onclick=\"sortTable('t1',1)\"><IMG src='/icons/sort_both.svg'>$__{'Start'}</TH>\n";
-    $header .= "<TH align=left onclick=\"sortTable('t1',2)\"><IMG src='/icons/sort_both.svg'>$__{'End'}</TH>\n";
-    $header .= "<TH align=right onclick=\"sortTable('t1',3)\"><IMG src='/icons/sort_both.svg'>$__{'Duration'}<BR>"
+    $header .= "<TH rowspan=2 align=left onclick=\"sortTable('t1',1)\"><IMG src='/icons/sort_both.svg'>$__{'Start'}</TH>\n";
+    $header .= "<TH rowspan=2 align=left onclick=\"sortTable('t1',2)\"><IMG src='/icons/sort_both.svg'>$__{'End'}</TH>\n";
+    $header .= "<TH rowspan=2 align=right onclick=\"sortTable('t1',3)\"><IMG src='/icons/sort_both.svg'>$__{'Duration'}<BR>"
         ."(".($datetime_format eq "hms" ? $__{'d:HH:MM:SS'}:($datetime_format eq "hm" ? $__{'d:HH:MM'}:$__{'days'})).")</TH>";
 }
 foreach(@colnam2) {
@@ -816,18 +826,28 @@ push(@html,"$__{'Number of records'} = <B>".($#rows+1)."</B> / $nbData.</P>\n");
 # displays all lists explicitely
 my $listoflist = "<BR><BR><A name=\"lists\"></A><div class=\"drawer\"><div class=\"drawerh2\" >&nbsp;<img src=\"/icons/drawer.png\" onClick=\"toggledrawer('\#listID');\">&nbsp;&nbsp;";
 $listoflist .= "$__{'Lists'}\n";
-$listoflist .= "</div><div id=\"listID\"><UL>";
+$listoflist .= "</div><div id=\"listID\"><BLOCKQUOTE><div style=\"display: flex; gap: 20px; align-items: flex-start;\">";
 foreach my $i (sort keys %lists) {
-    my @key = keys %{$lists{$i}};
-    my @kv;
+    my %v = %{$lists{$i}};
+    my @key = keys %v;
     my $nam;
+    my @key2 = keys %{$v{$key[0]}};
+    my @dict = grep { $_ =~ /^INPUT/ } @key2;
+    $listoflist .= "<TABLE><TH></TH><TH>".$FORM{uc($i)."_NAME"}."</TH>"
+                .((grep { $_ =~ /^icon$/ } @key2) ? "<TH></TH>":"")
+                .(@dict ? join ("", map { "<TH>$_</TH>" } @dict):"")
+                ."</TR>\n";
     foreach (sort @key) {
-        $nam = ($lists{$i}{$_}{name} ? $lists{$i}{$_}{name}:$lists{$i}{$_}{value});
-        push(@kv, "<B>$_</B> = $nam");
+        my %l = %{$v{$_}};
+        my $nam = ($l{name} ? $l{name}:$l{value});
+        $listoflist .= "<TR><TH>$_</TH><TD>$nam</TD>"
+                    .($l{icon} ? "<TD><IMG src=\"$l{icon}\"></TD>":"")
+                    .(@dict ? join ("", map { "<TD>$l{$_}</TD>" } @dict):"")
+                    ."</TR>\n";
     }
-    $listoflist .= "<LI><I>".$FORM{uc($i)."_NAME"}.":</I> ".join(", ", @kv)."</LI>\n";
+    $listoflist .= "</TABLE>\n";
 }
-$listoflist .= "</UL>\n</div></div>";
+$listoflist .= "</DIV></BLOCKQUOTE>\n</div></div>";
 
 # displays all constants explicitely
 my $listofconstant = "<BR><BR><A name=\"constants\"></A><div class=\"drawer\"><div class=\"drawerh2\" >&nbsp;<img src=\"/icons/drawer.png\" onClick=\"toggledrawer('\#constantID');\">&nbsp;&nbsp;";
