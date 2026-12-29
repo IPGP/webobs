@@ -42,7 +42,7 @@ FILE_OWNERS|${ROOT_CONF}/OWNERS.conf
 
 # Directory for temporary files used by some CGI scripts
 # (it must exist and the web server user must be able to write)
-PATH_TMP_APACHE|/tmp
+PATH_TMP_APACHE|${ROOT_SITE}/tmp
 
 # Directory for temporary files used by PROCS and SEFRAN
 # (it must be writable by the user used by the scheduler)
@@ -152,7 +152,7 @@ REGISTRATION_TITLE|Access to WEBOBS ${WEBOBS_ID}
 # ---------------------------------------------
 SQL_DB_POSTBOARD|${SQL_DB_USERS}
 SQL_TABLE_NOTIFICATIONS|notifications
-POSTBOARD_NPIPE|/tmp/WEBOBSNP
+POSTBOARD_NPIPE|${PATH_TMP_APACHE}/WEBOBSNP
 POSTBOARD_CMD_OPTS|-v
 POSTBOARD_ERROR_FILE|${ROOT_LOGS}/postboard_error.log
 POSTBOARD_MAILER|mutt
