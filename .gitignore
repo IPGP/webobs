@@ -3,6 +3,7 @@ CODE/bin
 CODE/matlab/bin
 CODE/matlab/*.mex*
 CODE/matlab/octave-workspace
+CODE/python/downflowgo/src/
 CODE/i18n/locales/*/LC_MESSAGES/*.mo
 DOC/user-manual/*
 !DOC/user-manual/*.tex

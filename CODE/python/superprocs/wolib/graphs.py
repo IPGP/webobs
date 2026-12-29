@@ -1,7 +1,10 @@
 import getpass
+import logging
+import logging.config
 import os
 import re
 import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -12,10 +15,12 @@ from matplotlib.ticker import FuncFormatter
 
 from wolib.config import WEBOBS
 from wolib.read_proc import get_last_data
-from wolib.utils import fmt_float
-from wolib.utils import get_events
-from wolib.utils import is_ok
-from wolib.utils import timestamp_to_date
+from wolib.utils import fmt_float, get_events, is_ok, timestamp_to_date
+
+BASE_DIR = Path(__file__).resolve().parent
+conf_path = os.path.join(BASE_DIR, "conf", "logging.ini")
+logging.config.fileConfig(conf_path, disable_existing_loggers=False)
+logger = logging.getLogger("webobs")
 
 
 def fmt_local_hour_minute(x, pos):
@@ -42,9 +47,10 @@ def get_figure_ratio():
 def get_paper_size(proc):
     # if PAPER_SIZE is defined, reformats paper size and figure position
     psz = getattr(proc, "PAPER_SIZE", "").split(",")
-    if len(psz) == 2:
-        if all(x.replace(".", "", 1).isdigit() and float(x) > 0 for x in psz):
-            return float(psz[0]), float(psz[1])
+    if len(psz) == 2 and all(
+        re.fullmatch(r"\d+(\.\d+)?", x) and float(x) > 0 for x in psz
+    ):
+        return float(psz[0]), float(psz[1])
 
 
 def plot_logos(proc):
@@ -57,7 +63,7 @@ def plot_logos(proc):
 def plot_logo(name, size=None, pos="right"):
     if name:
         if not os.path.exists(name):
-            print(f"This logo file does not exist: {name}")
+            logger.warning(f"Logo file does not exist: {name}")
             return
         if not size:
             size = 0.04
@@ -213,8 +219,7 @@ def create_events_map_files(events_html, filename, proc):
     os.makedirs(outg, exist_ok=True)
     path = os.path.join(outg, filename)
     with open(f"{path}.map", "w", newline="") as mapf:
-        for html in reversed(events_html):
-            mapf.write(html)
+        mapf.writelines(reversed(events_html))
 
 
 def get_graphs_out_dir(proc):

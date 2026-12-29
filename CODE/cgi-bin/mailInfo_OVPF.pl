@@ -408,19 +408,19 @@ PART1
     $html .= "<p>S&eacute;isme volcano-tectonique sommital de plus grande magnitude du $dateEndFrench :<br/>";
     $html .= "<ul>";
     $html .= "<li>Dur&eacute;e : $stat_max_duration_summit s</li>";
-    $html .= "<li>Magnitude de dur&eacute;e : $stat_max_magnitude_summit</li>";
+    $html .= "<li>Magnitude : $stat_max_magnitude_summit</li>";
     $html .= "</ul>";
     $html .= "<p><b>- Nombre de s&eacute;ismes volcano-tectoniques (VT) profonds du $dateEndFrench : $comptabilisesVT_deep</b><br/>";
     $html .= "<p>S&eacute;isme volcano-tectonique profond de plus grande magnitude du $dateEndFrench :<br/>";
     $html .= "<ul>";
     $html .= "<li>Dur&eacute;e : $stat_max_duration_deep s</li>";
-    $html .= "<li>Magnitude de dur&eacute;e : $stat_max_magnitude_deep</li>";
+    $html .= "<li>Magnitude : $stat_max_magnitude_deep</li>";
     $html .= "</ul>";
     $html .= "<p><b>- Nombre de s&eacute;ismes locaux (en dehors du massif du Piton de la Fournaise) du $dateEndFrench : $comptabilisesLOC</b><br/></p>";
     $html .= "<p>S&eacute;isme local de plus grande magnitude du $dateEndFrench :<br/>";
     $html .= "<ul>";
     $html .= "<li>Dur&eacute;e : $stat_max_duration_loc s</li>";
-    $html .= "<li>Magnitude de dur&eacute;e : $stat_max_magnitude_loc</li>";
+    $html .= "<li>Magnitude : $stat_max_magnitude_loc</li>";
     $html .= "</ul>";
     $htmlOutput .= $html;
     $htmlBrowser .= $html;
@@ -476,9 +476,16 @@ PART1
                   - Signaux GNSS lointains: t&eacute;moin de l'influence de sources de pression profondes &agrave; l'aplomb du volcan.<br/>
         	  - GNSS : Global Navigation Satellite System, syst&egrave;me global de positionnement par satelite.
 	 </p>";
+    $html .= "<h3>Cr&eacute;dits</h3>";
     $html .= "<p>
+                Les actions de l'OVPF-IPGP sont financ&eacute;es par l'Etat (Minist&egrave;re de l'enseignement sup&eacute;rieur et de la recherche et Minist&egrave;re de la transition &eacute;cologique), le CNRS, la R&eacute;gion R&eacute;union et la Pr&eacute;fecture de La R&eacute;union.
+              </p>
+	      <p>
+                Ce bulletin quotidien est distribu&eacute; publiquement. Les informations dans ce bulletin sont &agrave; usage d'information, de p&eacute;dagogie et de surveillance. Elles ne peuvent pas &ecirc;tre utilis&eacute;es &agrave; des fins de publications de recherche sans y faire r&eacute;f&eacute;rence explicitement et sans autorisation de l'OVPF-IPGP. Les donn&eacute;es sismiques et GNSS sont distribu&eacute;es par l'IPGP (Centre de donn&eacute;es : <a href=http://datacenter.ipgp.fr>http://datacenter.ipgp.fr</a> et <a href=http://volobsis.ipgp.fr/data.php>http://volobsis.ipgp.fr/data.php</a>) et par les Services Nationaux d'Observations du CNRS-INSU (<a href=http://seismology.resif.fr>/http://seismology.resif.fr/</a>). Les donn&eacute;es des stations GNSS sont distribu&eacute;es par la plateforme DataTerra (<a href=https://www.poleterresolide.fr/geodesy-plotter>https://www.poleterresolide.fr/geodesy-plotter/</a>)
+              </p>
+	      <p>
                 <strong>Les informations de ce document ne peuvent &ecirc;tre utilis&eacute;es sans y faire explicitement r&eacute;f&eacute;rence.</strong>
-         </p>";
+              </p>";
     $html .= "    </div>";
     $html .= "  </div>";
     $html .= "  </body>";
@@ -604,7 +611,7 @@ PART3
       <p>
         <ul>
           <li>Dur&eacute;e : $stat_max_duration_summit s</li>
-          <li>Magnitude de dur&eacute;e : $stat_max_magnitude_summit</li>
+          <li>Magnitude : $stat_max_magnitude_summit</li>
         </ul>
       </p>
       </p>
@@ -616,7 +623,7 @@ PART4
       <p>
         <ul>
           <li>Dur&eacute;e : $stat_max_duration_deep s</li>
-          <li>Magnitude de dur&eacute;e : $stat_max_magnitude_deep</li>
+          <li>Magnitude : $stat_max_magnitude_deep</li>
         </ul>
       </p>
       </p>
@@ -626,7 +633,7 @@ PART4
       <p>
         <ul>
           <li>Dur&eacute;e : $stat_max_duration_loc s</li>
-          <li>Magnitude de dur&eacute;e : $stat_max_magnitude_loc</li>
+          <li>Magnitude : $stat_max_magnitude_loc</li>
         </ul>
       </p>
 PART4A

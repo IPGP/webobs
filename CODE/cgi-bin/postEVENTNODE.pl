@@ -189,21 +189,14 @@ if ( sysopen(FILE, "$fileInterventions", O_RDWR | O_CREAT) ) {
         flock(FILE, LOCK_EX);
     }
 
-    # ---- backup file (To Be Removed: lifecycle too short to be used ) 
-    if (-e $fileInterventions) { qx(cp -a $fileInterventions $fileInterventions~ 2>&1); }
-    if ( $?  == 0 ) {
-        truncate(FILE, 0);
-        seek(FILE, 0, SEEK_SET);
-        my $chaine = "$nomPersonnel|$titre\n$comment\n";
-        push(@lignes, $chaine);
-        print FILE @lignes ;
-        close(FILE);
-        mvcp();
-        htmlMsgOK("$fileInterventions successfully created.");
-    } else {
-        close(FILE);
-        htmlMsgNotOK("postEVENTNODE couldn't backup $fileInterventions");
-    }
+    truncate(FILE, 0);
+    seek(FILE, 0, SEEK_SET);
+    my $chaine = "$nomPersonnel|$titre\n$comment\n";
+    push(@lignes, $chaine);
+    print FILE @lignes ;
+    close(FILE);
+    mvcp();
+    htmlMsgOK("$fileInterventions successfully created.");
 } else {
     htmlMsgNotOK("postEVENTNODE opening $fileInterventions \n $!");
 }
