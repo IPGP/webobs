@@ -2453,6 +2453,9 @@ msgstr "Entrer une valeur pour"
 msgid "Record timestamp:"
 msgstr "Horodatage de l'enregistrement :"
 
+msgid "Click to collapse (hold <b>Ctrl</b> or <b>Cmd</b> to colapse all fieldsets)"
+msgstr "Cliquer pour replier (maintenir <b>Ctrl</b> ou <b>Cmd</b> pour replier tous les fieldsets)"
+
 # --- OSM.pl
 msgid "To import shapefile layer, click here:"
 msgstr "Pour importer une couche shapefile, cliquez ici :"

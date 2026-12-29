@@ -604,7 +604,7 @@ function updateMap(map_id, geojson, lat, lon, zoom=10) {
     }
     document.onkeypress = stopRKey;
 
-    function toggleColumn(event) {
+    function toggleFieldset(event) {
         obj = event.target;
         \$(obj).toggle();
         id = obj.id;
@@ -887,8 +887,9 @@ foreach (@columns) {
     }
     foreach my $fs (split(/[, ]/, $FORM{$_})) {
         my $name = $FORM{"$fs\_NAME"};
-        $collapse = "<IMG id='minus$fs' src='/icons/minus.gif' class='legend-icon' onClick=\"toggleColumn(event)\">"
-                   ."<IMG id='plus$fs' src='/icons/plus.gif' class='legend-icon' style='display:none' onClick=\"toggleColumn(event)\""
+        $collapse = "<IMG id='minus$fs' src='/icons/minus.gif' class='legend-icon' onClick=\"toggleFieldset(event)\""
+                   ." onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{'Click to collapse (hold <b>Ctrl</b> or <b>Cmd</b> to collapse all fieldsets)'})."',CAPTION,'$fs')\">"
+                   ."<IMG id='plus$fs' src='/icons/plus.gif' class='legend-icon' style='display:none' onClick=\"toggleFieldset(event)\""
                    ." onMouseOut=\"nd()\" onmouseover=\"overlib('<B>".js($name)."</B>',CAPTION,'$fs')\">";
         print "<fieldset class='fieldset1'><legend class='legend1'>$collapse"."<SPAN id='legend$fs'>$name</SPAN></legend>";
         print "<div id='$fs'><table width=\"100%\"><tr>";
