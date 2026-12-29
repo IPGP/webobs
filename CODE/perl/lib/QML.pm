@@ -106,7 +106,7 @@ sub mc2qmlfdsn {
     my $nowGMT = strftime('%y%m%d%H%M%S', gmtime);
     my $PpickpublicID = 'P' . $nowGMT . $NSLC;
     my $originpublicID = $nowGMT;
-    my $ParrivalpublicID = 'P' . $nowGMT . '/arrrival1';
+    my $ParrivalpublicID = 'P' . $nowGMT . '/arrival1';
     my $evtroot = '/q:quakeml/eventParameters/event';
 
     my $qmlfdsn = '';
@@ -134,11 +134,11 @@ sub mc2qmlfdsn {
     $qmlfdsn .= "$evtroot/origin/arrival/\@publicID=$ParrivalpublicID\n";
     $qmlfdsn .= "$evtroot/origin/arrival/pickID=$PpickpublicID\n";
     $qmlfdsn .= "$evtroot/origin/arrival/phase=P\n";
-    $qmlfdsn .= "$evtroot/preferredOriginID=$originpublicID";
+    $qmlfdsn .= "$evtroot/preferredOriginID=$originpublicID\n";
     if ($evt_SP > 0) {
-        my $Stime = strftime('%y-%m-%dT%H:%M:%S', str2time("${date}T${time}") + $evt_SP);
+        my $Stime = strftime('%Y-%m-%dT%H:%M:%S', gmtime(str2time("${date}T${time}") + $evt_SP));
         my $SpickpublicID = 'S' . $nowGMT . $NSLC;
-        my $SarrivalpublicID = 'S' . $nowGMT . '/arrrival1';
+        my $SarrivalpublicID = 'S' . $nowGMT . '/arrival1';
         $qmlfdsn .= "$evtroot/pick/\@publicID=$SpickpublicID\n";
         $qmlfdsn .= "$evtroot/pick/creationInfo/author=$oper\n";
         $qmlfdsn .= "$evtroot/pick/evaluationMode=manual\n";
@@ -150,7 +150,7 @@ sub mc2qmlfdsn {
         $qmlfdsn .= "$evtroot/origin/arrival/\@publicID=$SarrivalpublicID\n";
         $qmlfdsn .= "$evtroot/origin/arrival/pickID=$SpickpublicID\n";
         $qmlfdsn .= "$evtroot/origin/arrival/phase=S\n";
-        $qmlfdsn .= "$evtroot/preferredOriginID=$originpublicID";
+        $qmlfdsn .= "$evtroot/preferredOriginID=$originpublicID\n";
     }
     $qmlfdsn .= "$evtroot/origin/comment/text=$comment";
 
