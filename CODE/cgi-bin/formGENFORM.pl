@@ -604,6 +604,51 @@ function updateMap(map_id, geojson, lat, lon, zoom=10) {
     }
     document.onkeypress = stopRKey;
 
+    function toggleColumn(event) {
+        obj = event.target;
+        \$(obj).toggle();
+        id = obj.id;
+        if (id.startsWith('minus')) {
+            fs = id.replace('minus','');
+            \$('#'+fs).toggle();
+            \$('#plus'+fs).toggle();
+            \$('#legend'+fs).toggle();
+            if (event.ctrlKey || event.metaKey) {
+                \$(`[id^="FIELDSET"]`).each(function() {
+                    \$(this).hide();
+                });
+                \$(`[id^="minusFIELDSET"]`).each(function() {
+                    \$(this).hide();
+                });
+                \$(`[id^="legendFIELDSET"]`).each(function() {
+                    \$(this).hide();
+                });
+                \$(`[id^="plusFIELDSET"]`).each(function() {
+                    \$(this).show();
+                });
+            }
+        } else {
+            fs = id.replace('plus','');
+            \$('#'+fs).toggle();
+            \$('#minus'+fs).toggle();
+            \$('#legend'+fs).toggle();
+            if (event.ctrlKey || event.metaKey) {
+                \$(`[id^="FIELDSET"]`).each(function() {
+                    \$(this).show();
+                });
+                \$(`[id^="minusFIELDSET"]`).each(function() {
+                    \$(this).show();
+                });
+                \$(`[id^="legendFIELDSET"]`).each(function() {
+                    \$(this).show();
+                });
+                \$(`[id^="plusFIELDSET"]`).each(function() {
+                    \$(this).hide();
+                });
+            }
+        }
+    }
+
     // Once the document is loaded
     \$(document).ready(function() {
         // Update the form immediately
@@ -636,7 +681,7 @@ function updateMap(map_id, geojson, lat, lon, zoom=10) {
                 }
             });
         });
-   });
+    });
 
     window.addEventListener("pageshow", function (event) {
         if (event.persisted) {
@@ -771,7 +816,7 @@ print qq[</td>
     <td style="border: 0" valign="top">
         <fieldset class='fieldset1'>
         <legend class='legend1'>$__{'Where, When, and Who'}</legend>
-        <p class="parform" align=\"right\">
+        <fieldset class='fieldset3'><p class="parform" align=\"right\">
 ];
 
 # Add mandatory site input
@@ -828,7 +873,7 @@ foreach my $u (@uid){
 }
 print qq(</select>
     </td></tr></table>
-    </P>
+    </P></fieldset>
     </fieldset>);
 
 my @displayed_fields;
@@ -836,17 +881,22 @@ my @displayed_fields;
 # Add user defined inputs
 foreach (@columns) {
     my $col = $_ =~ s/_LIST//r;
+    my $collapse = "";
     unless ($_ =~ "01") {
         print "</TD>\n<TD style=\"border:0\" valign=\"top\">";
     }
-    foreach my $fieldset (split(/[, ]/, $FORM{$_})) {
-        print "<fieldset class='fieldset1'><legend class='legend1'>".$FORM{"$fieldset\_NAME"}."</legend>";
-        print "<table width=\"100%\"><tr>";
-        my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$fieldset\_CELLS"});
+    foreach my $fs (split(/[, ]/, $FORM{$_})) {
+        my $name = $FORM{"$fs\_NAME"};
+        $collapse = "<IMG id='minus$fs' src='/icons/minus.gif' class='legend-icon' onClick=\"toggleColumn(event)\">"
+                   ."<IMG id='plus$fs' src='/icons/plus.gif' class='legend-icon' style='display:none' onClick=\"toggleColumn(event)\""
+                   ." onMouseOut=\"nd()\" onmouseover=\"overlib('<B>".js($name)."</B>',CAPTION,'$fs')\">";
+        print "<fieldset class='fieldset1'><legend class='legend1'>$collapse"."<SPAN id='legend$fs'>$name</SPAN></legend>";
+        print "<div id='$fs'><table width=\"100%\"><tr>";
+        my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$fs\_CELLS"});
         my $row = ($fsdir =~ /ROWS/i ? "1":"0"); # true if splitted into rows
         my $dlm = ($row ? "&emsp;&emsp; ":"<BR>");
-        foreach my $fs (1..$fscells) {
-            my $fsc = sprintf("$fieldset\_C%02d", $fs);
+        foreach my $i (1..$fscells) {
+            my $fsc = sprintf("$fs\_C%02d", $i);
             my $fsc_name = $FORM{"$fsc\_NAME"};
             print "<td style='border:0' valign='top'>";
             if (!$row) {
@@ -1048,7 +1098,7 @@ foreach (@columns) {
             print "</p></fieldset></td>";
             print "</tr>\n<tr>" if ($row && $fs ne $fscells);
         }
-        print "</tr></table></fieldset>\n";
+        print "</tr></table></div></fieldset>\n";
     }
     unless ($_ =~ "01") {
         print "</TD>";

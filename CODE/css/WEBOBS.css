@@ -647,10 +647,18 @@ table.Dcalnd a:hover {
     padding-top: 3px;
 }
 #theform .fieldset1 {
+    position: relative;
     border: 2px solid #aaaaaa;
     border-radius: 5px;
     padding: 5px;
     margin: 5px 0;
+}
+#theform .fieldset1.vertical legend {
+    position: absolute;
+    left: -1.5em;
+    top: 50%;
+    transform: rotate(-90deg) translateY(-50%);
+    transform-origin: center;
 }
 #theform .fieldset2 {
     border: 1px solid #aaaaaa;
@@ -669,6 +677,7 @@ table.Dcalnd a:hover {
     color: #8db8e6;
     font-size: 10pt;
     font-weight: bold;
+    display: inline-block;
 }
 #theform .legend2 {
     color: #aaaaaa;
@@ -704,6 +713,11 @@ table.Dcalnd a:hover {
     /*font-size:11pt;*/
     font-size: 11px;
     text-align: left;
+}
+.legend-icon {
+  margin-right: 5px;
+  display: inline-block;
+  cursor: pointer;
 }
 
 /* 'wait for data being loaded' (attente) in show forms  */
