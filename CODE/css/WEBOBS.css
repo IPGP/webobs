@@ -408,6 +408,7 @@ table.Dcalnd a:hover {
 .parform {
     margin-left: 20px;
     line-height: 20pt;
+    display: inline-block;
 }
 .msk {
     font-weight: bold;
@@ -692,6 +693,10 @@ table.Dcalnd a:hover {
 /* fieldset delimiter <td> */
 .fsdelim {
     background-color: #eeeeee;
+}
+/* fieldset cell delimiter <td> and <th> */
+.fscdelim {
+    border-right: 2px solid #eeeeee !important;
 }
 
 /* Styles for FLOT Javascript graphs */

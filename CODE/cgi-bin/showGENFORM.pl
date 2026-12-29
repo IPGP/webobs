@@ -318,25 +318,7 @@ my $max_inputs = count_inputs(keys %FORM);
 foreach (map { sprintf("COLUMN%02d_LIST", $_) } (1..$max_columns)) {
     push(@fieldsets, split(/,/, $FORM{$_}));
 }
-my @fs_names;
-my @field_names;
 
-foreach my $f (@fieldsets) {
-    push(@fs_names, $FORM{"$f\_NAME"});
-    my @fieldset;
-    my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$f\_CELLS"});
-    for (my $i = 1; $i <= $fscells; $i++) {
-        my @fields;
-        foreach (split(/,/, $FORM{sprintf("$f\_C%02d",$i)})) {
-            my ($size, $default) = extract_type($FORM{$_."_TYPE"});
-            if ($size ne "0" && ! ($_ =~ /^OUTPUT/ && $FORM{$_."_TYPE"} =~ /^text/)) {
-                push(@fields, $_);
-            }
-        }
-        push(@fieldset, @fields);
-    }
-    push(@field_names, \@fieldset);
-}
 
 # ---- Form for display selection
 #
@@ -470,7 +452,9 @@ my $nameSite;
 my @colnam;
 my @colnam1;
 my @colnam2;
+my %coldelim;
 my %colspan;
+my %rowspan;
 
 $csvTxt .= (isok($FORM{QUALITY_CHECK}) ? $dlm.qq(Quality) : "")
            .$dlm.($starting_date ? qq(Start Date).$dlm.qq(End Date) : qq(Sampling Date))
@@ -478,34 +462,56 @@ $csvTxt .= (isok($FORM{QUALITY_CHECK}) ? $dlm.qq(Quality) : "")
            .$dlm.qq(Site Alias: Name)
            .$dlm.qq(Operators);
 
-for (my $i = 0; $i <= $#fs_names; $i++) {
-    my $fs = $fieldsets[$i];
+# loop on fiedsets, cells, and fields
+#   -> makes the full CSV header ($csvTxt)
+#   -> constructs @colnam, @colnam1, @colnam2, %coldelim, %colspan, %rowspan
+foreach my $fs (@fieldsets) {
+    my $fs_name = $FORM{"$fs\_NAME"};
     my $showfs = ((!isok($FORM{$fs.'_TOGGLE'}) || $QryParm->{lc($fs)}) ? "1" : "0");
     if ($showfs) {
-        push(@colnam, $fs_names[$i]);
+        push(@colnam, $fs);
         push(@colnam2, ''); # empty value for future column index (beginning of a fieldset)
     }
-    my $nb_fields = $#{$field_names[$i]} + 1;
-    $colspan{$fs_names[$i]} = $nb_fields;
-    for (my $j = 0; $j < $nb_fields; $j++) {
-        my $field = $field_names[$i][$j];
-        my $name_field = $FORM{"$field\_NAME"};
-        my $unit_field = $FORM{"$field\_UNIT"};
-        my $type_field = $FORM{"$field\_TYPE"};
-        $unit_field = ($unit_field ne "" ? " ($unit_field)" : "");
-        push(@colnam2, htm2frac($name_field).$unit_field) if ($showfs);
-        $name_field =~ s/<su[bp]>|<\/su[bp]>|\&[^;]*;//g; # removes HTML tags or characters
-        if ($type_field !~ /^(image|shapefile)/) {
-            if ($type_field eq "geoloc") {
-                my @gtitles = ("latitude", "longitude", "elevation", "northern_error", "eastern_error", "elevation_error");
-                my @gunits = ("decimal degrees", "decimal degrees", "decimal degrees", "meters", "meters", "meters", "meters");
-                my $tmp = join($dlm, map { "$name_field / ".$gtitles[$_]." ($gunits[$_])" } (0..$#gtitles));
-                $csvTxt .= $dlm.$tmp;
-            } elsif ($type_field eq "udate" and isok($FORM{UDATE})) {
-                $csvTxt .= $dlm.$name_field." / yce_max".$dlm.$name_field." / yce_min";
-            } else {
-                $csvTxt .= $dlm.$name_field.$unit_field;
+    my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$fs\_CELLS"});
+    # loop on cells in the fieldset
+    for (my $i = 1; $i <= $fscells; $i++) {
+        my @fields;
+        my $fsc = sprintf("$fs\_C%02d",$i);
+        my $fsc_name = $FORM{"$fsc\_NAME"};
+        push(@colnam1, $fsc) if ($showfs && $fsc_name ne "");
+        $rowspan{$fs} = 1;
+        $rowspan{$fs}++ if ($fsc_name eq "");
+        $colspan{$fsc} = 0;
+        # loop on fields in the cell
+        my @cellfields = split(/,/, $FORM{$fsc});
+        for (my $j = 0; $j <= $#cellfields; $j++) {
+            my $field = $cellfields[$j];
+            my ($size, $default) = extract_type($FORM{$field."_TYPE"});
+            if ($size ne "0" && ! ($field =~ /^OUTPUT/ && $FORM{$field."_TYPE"} =~ /^text/)) {
+                push(@fields, $field);
+                $colspan{$fs}++;
+                $colspan{$fsc}++;
             }
+            my $name_field = $FORM{"$field\_NAME"};
+            my $unit_field = $FORM{"$field\_UNIT"};
+            my $type_field = $FORM{"$field\_TYPE"};
+            $unit_field = ($unit_field ne "" ? " ($unit_field)" : "");
+            push(@colnam2, $field) if ($showfs);
+            $name_field =~ s/<su[bp]>|<\/su[bp]>|\&[^;]*;//g; # removes HTML tags or characters
+            if ($type_field !~ /^(image|shapefile)/) {
+                if ($type_field eq "geoloc") {
+                    my @gtitles = ("latitude", "longitude", "elevation", "northern_error", "eastern_error", "elevation_error");
+                    my @gunits = ("decimal degrees", "decimal degrees", "decimal degrees", "meters", "meters", "meters", "meters");
+                    my $tmp = join($dlm, map { "$name_field / ".$gtitles[$_]." ($gunits[$_])" } (0..$#gtitles));
+                    $csvTxt .= $dlm.$tmp;
+                } elsif ($type_field eq "udate" and isok($FORM{UDATE})) {
+                    $csvTxt .= $dlm.$name_field." / yce_max".$dlm.$name_field." / yce_min";
+                } else {
+                    $csvTxt .= $dlm.$name_field.$unit_field;
+                }
+            }
+            # the last field in the cell will have a right delimiter
+            $coldelim{$field} = ($j == $#cellfields && $i < $fscells ? 1:0);
         }
     }
 }
@@ -611,139 +617,149 @@ for (my $j = 0; $j <= $#rows; $j++) {
     $text .= "<TD nowrap align=center onMouseOut=\"nd()\" onmouseover=\"overlib('".js($nameNode)."',CAPTION,'node $site')\">$nodelink&nbsp;</TD>\n";
     $text .= "<TD align=center onMouseOut=\"nd()\" onmouseover=\"overlib('".js(join('<br>',@nameOper))."')\">".join(', ',@operators)."</TD>\n";
     $csvTxt .= "$id".(isok($FORM{QUALITY_CHECK}) ? $dlm.$quality : "").($starting_date ? $dlm.$sdate : "").$dlm.$edate.$dlm."$site".$dlm."$aliasSite: $nameSite".$dlm.join(', ',@namOper).$dlm;
-    for (my $f = 0; $f <= $#fieldsets; $f++) {
-        my $fs = $fieldsets[$f];
-        my $nb_fields = $#{$field_names[$f]} + 1;
+    # loop on displayed fieldsets
+    for my $fs (@fieldsets) {
+        my $nb_fields = $colspan{$fs};
         $text .= "<TD class='fsdelim'></TD>" if ($nb_fields > 0 && (!isok($FORM{$fs.'_TOGGLE'}) || $QryParm->{lc($fs)})); # begin of fieldset
-        for (my $n = 0; $n < $nb_fields; $n++) {
-            my $Field = $field_names[$f][$n];
-            my $field = lc($Field);
-            my $opt = "";
-            my $val = $fields{$field};
-            my $hlp = "";
-            # --- input type = list
-            if (defined $lists{$field}) {
-                if (ref $lists{$field}{$fields{$field}}) {
-                    my %v = %{$lists{$field}{$fields{$field}}}; # list is always a HoH
-                    $hlp = "<B>$fields{$field}</B>: ".($v{name} ? "$v{name} ($v{value})" : $v{value});
-                    $val = "<IMG src=\"$v{icon}\">" if ($v{icon});
-                    $csvTxt .= $val.$dlm;
-                } else {
-                    $hlp = "<I>$__{'unknown key list!'}</I>" if ($val ne "");
-                    $csvTxt .= $dlm;
+        my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$fs\_CELLS"});
+        # loop on cells in the fieldset
+        for (my $i = 1; $i <= $fscells; $i++) {
+            my @fields;
+            my $fsc = sprintf("$fs\_C%02d",$i);
+            my $fsc_name = $FORM{"$fsc\_NAME"};
+            # loop on fields in the cell
+            foreach my $Field (split(/,/, $FORM{$fsc})) {
+                my $field = lc($Field);
+                my $opt = "";
+                my $val = $fields{$field};
+                my $hlp = "";
+                # --- input type = list
+                if (defined $lists{$field}) {
+                    if (ref $lists{$field}{$fields{$field}}) {
+                        my %v = %{$lists{$field}{$fields{$field}}}; # list is always a HoH
+                        $hlp = "<B>$fields{$field}</B>: ".($v{name} ? "$v{name} ($v{value})" : $v{value});
+                        $val = "<IMG src=\"$v{icon}\">" if ($v{icon});
+                        $csvTxt .= $val.$dlm;
+                    } else {
+                        $hlp = "<I>$__{'unknown key list!'}</I>" if ($val ne "");
+                        $csvTxt .= $dlm;
+                    }
+                    $opt = "onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($hlp)."')\"";
                 }
-                $opt = "onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($hlp)."')\"";
-            }
-            # --- input type = formula
-            if (grep(/^$field$/i, @formulas)) {
-                $opt = " class=\"tdResult\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($fullformulas{$field})."',CAPTION,'$field')\"";
-            }
-            # --- input/output threshold
-            if (grep(/^$Field$/, @thresh) ) {
-                my @tv = split(/[, ]/,$FORM{$Field."_THRESHOLD"});
-                if (abs($fields{$field}) >= $tv[0] && abs($fields{$field}) < $tv[1]) {
-                    $opt .= " style=\"background-color:$validity[1]\"";
-                } elsif (abs($fields{$field}) >= $tv[1]) {
-                    $opt .= " style=\"background-color:$validity[2]\"";
+                # --- input type = formula
+                if (grep(/^$field$/i, @formulas)) {
+                    $opt = " class=\"tdResult\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($fullformulas{$field})."',CAPTION,'$field')\"";
                 }
-            }
-            # --- input type = image
-            if ($FORM{$Field."_TYPE"} =~ /^image/) {
-                my $img_id = uc($form."/record".$id."/".$Field);
-                my @listeTarget = <"$WEBOBS{ROOT_DATA}/$PATH_FORMDOCS/$img_id"/*.*> ;
-                my $pathSource = "/data/$PATH_FORMDOCS/$img_id";
-                $val = "<table>";
-                foreach my $index (0..$#listeTarget) {
-                    my $olmsg = "$__{'Click to enlarge'} ".($index+1)." / ".scalar(@listeTarget);
-                    my ( $name, $path, $extension ) = fileparse ( $listeTarget[$index], '\..*' );
-                    my $urn = "$pathSource/$PATH_SLIDES/$name$extension.jpg";
-                    my $Turn = "$pathSource/$PATH_THUMBNAILS/$name$extension.jpg";
-                    if ($index % $MAX_COLS == 0) { $val .= "<tr>"; }
-                    $val .= $index+1 > $MAX_IMAGES ? qq(<td style="display:none;">) : "<td>";
-                    $val .= "<img height=\"$THUMB_DISPLAYED_HEIGHT\" wolbset=SLIDES index=\"$index\" wolbsrc=\"$urn\" src=\"$Turn\" onMouseOver=\"overlib('".js($olmsg)."')\"></td>";
-                    if ($index % $MAX_COLS + 1 == 0) { $val .= "</tr>"; }
+                # --- input/output threshold
+                if (grep(/^$Field$/, @thresh) ) {
+                    my @tv = split(/[, ]/,$FORM{$Field."_THRESHOLD"});
+                    if (abs($fields{$field}) >= $tv[0] && abs($fields{$field}) < $tv[1]) {
+                        $opt .= " style=\"background-color:$validity[1]\"";
+                    } elsif (abs($fields{$field}) >= $tv[1]) {
+                        $opt .= " style=\"background-color:$validity[2]\"";
+                    }
                 }
-                $val .= "</table>";
-                if ($#listeTarget+1 > $MAX_IMAGES) { $val .= "<br><b>... </b><i>gallery limited to ".$MAX_IMAGES." images</i>"; }
-            }
-            # --- input type = shapefile
-            elsif ($FORM{$Field."_TYPE"} =~ /^shapefile/) {
-                my $input_id = uc($form."/record".$id)."/".$Field;
-                my $shape_path = "$WEBOBS{ROOT_DATA}/$PATH_FORMDOCS/$input_id/shape.json";
-                my $status = ( -e "$shape_path" ? "yes" : "no" );
-                $val = qq(<a href="$form_url#$field\_shape">$status</a>);
-                $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{'Click to edit'})."')\"";
-            }
-            # --- input type = checkbox
-            elsif ($FORM{$Field."_TYPE"} =~ /^checkbox/) {
-                if ($val ne "") {
-                    $val = $fields{$field} ? "&check;" : "";
-                    $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{'checked'})."')\"";
+                # --- input type = image
+                if ($FORM{$Field."_TYPE"} =~ /^image/) {
+                    my $img_id = uc($form."/record".$id."/".$Field);
+                    my @listeTarget = <"$WEBOBS{ROOT_DATA}/$PATH_FORMDOCS/$img_id"/*.*> ;
+                    my $pathSource = "/data/$PATH_FORMDOCS/$img_id";
+                    $val = "<table>";
+                    foreach my $index (0..$#listeTarget) {
+                        my $olmsg = "$__{'Click to enlarge'} ".($index+1)." / ".scalar(@listeTarget);
+                        my ( $name, $path, $extension ) = fileparse ( $listeTarget[$index], '\..*' );
+                        my $urn = "$pathSource/$PATH_SLIDES/$name$extension.jpg";
+                        my $Turn = "$pathSource/$PATH_THUMBNAILS/$name$extension.jpg";
+                        if ($index % $MAX_COLS == 0) { $val .= "<tr>"; }
+                        $val .= $index+1 > $MAX_IMAGES ? qq(<td style="display:none;">) : "<td>";
+                        $val .= "<img height=\"$THUMB_DISPLAYED_HEIGHT\" wolbset=SLIDES index=\"$index\" wolbsrc=\"$urn\" src=\"$Turn\" onMouseOver=\"overlib('".js($olmsg)."')\"></td>";
+                        if ($index % $MAX_COLS + 1 == 0) { $val .= "</tr>"; }
+                    }
+                    $val .= "</table>";
+                    if ($#listeTarget+1 > $MAX_IMAGES) { $val .= "<br><b>... </b><i>gallery limited to ".$MAX_IMAGES." images</i>"; }
                 }
-                $csvTxt .= "$fields{$field}".$dlm;
-            }
-            # --- input type = geoloc
-            elsif ($FORM{$Field."_TYPE"} eq "geoloc") {
-                $val = "";
-                my $dbh = connectDbForms($formDB);
-                my @gvals = map { "" } @columns_geoloc;
-                my @gunits = ("°N", "m", "°E", "m", "m", "m");
-                if ($fields{$field}) {
-                    my $colnames = join(', ', @columns_geoloc);
-                    my $stmt = qq(SELECT $colnames FROM $table_geoloc WHERE id = $fields{$field});
-                    @gvals = $dbh->selectrow_array($stmt);
+                # --- input type = shapefile
+                elsif ($FORM{$Field."_TYPE"} =~ /^shapefile/) {
+                    my $input_id = uc($form."/record".$id)."/".$Field;
+                    my $shape_path = "$WEBOBS{ROOT_DATA}/$PATH_FORMDOCS/$input_id/shape.json";
+                    my $status = ( -e "$shape_path" ? "yes" : "no" );
+                    $val = qq(<a href="$form_url#$field\_shape">$status</a>);
+                    $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{'Click to edit'})."')\"";
                 }
-                $dbh->disconnect();
-                my @gdisp = map { $gvals[$_] ? sprintf("%.2f", $gvals[$_]) : "" } (0, 2, 4);
-                $val .= join("", @gdisp) ? "(" . join(", ", @gdisp) . ")" : "";
-                my @gdisp = map { $gvals[$_] ? ucfirst(@columns_geoloc[$_])." = $gvals[$_] $gunits[$_]". ($gvals[$_+1] ? " &#177; $gvals[$_+1] $gunits[$_+1]" : "") : "" } (0, 2, 4);
-                $opt = join("<br>", @gdisp);
-                $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($opt)."')\"";
-                my $tmp = join("$dlm", map { $gvals[$_] } (0, 2, 4, 1, 3, 5));
-                $csvTxt .= $tmp.$dlm;
-            }
-            # --- input type = datetime|udate
-            elsif ($FORM{$Field."_TYPE"} =~ /^(datetime|udate)$/) {
-                my $dbh = connectDbForms($formDB);
-                my @uvals = map { "" } @columns_udate;
-                if ($fields{$field}) {
-                    my $colnames = join(', ', @columns_udate);
-                    my $stmt = qq(SELECT $colnames FROM $table_udate WHERE id = $fields{$field});
-                    @uvals = $dbh->selectrow_array($stmt);
+                # --- input type = checkbox
+                elsif ($FORM{$Field."_TYPE"} =~ /^checkbox/) {
+                    if ($val ne "") {
+                        $val = $fields{$field} ? "&check;" : "";
+                        $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{'checked'})."')\"";
+                    }
+                    $csvTxt .= "$fields{$field}".$dlm;
                 }
-                $dbh->disconnect();
-                my $date = simplify_date($uvals[0], $uvals[1]);
-                $val = $uvals[2] ? sprintf "[ %.2e - %.2e ]", $uvals[3], $uvals[2] : $date;
-                $opt = $uvals[2] ? sprintf "[ %e - %e ]", $uvals[3], $uvals[2] : $date;
-                $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($opt)."')\"";
-                $csvTxt .= $uvals[2] ? $uvals[2].$dlm.$uvals[3].$dlm : $date.$dlm;
-            }
-            # --- input type = users
-            elsif ($FORM{$Field."_TYPE"} =~ /^users/) {
-                my @uid = split(/[, ]+/,$val);
-                my @uname;
-                my @unam;
-                foreach (@uid) {
-                    push(@uname, "<B>$_</B>: ".join('',userName($_)));
-                    push(@unam, join('',userName($_)));
+                # --- input type = geoloc
+                elsif ($FORM{$Field."_TYPE"} eq "geoloc") {
+                    $val = "";
+                    my $dbh = connectDbForms($formDB);
+                    my @gvals = map { "" } @columns_geoloc;
+                    my @gunits = ("°N", "m", "°E", "m", "m", "m");
+                    if ($fields{$field}) {
+                        my $colnames = join(', ', @columns_geoloc);
+                        my $stmt = qq(SELECT $colnames FROM $table_geoloc WHERE id = $fields{$field});
+                        @gvals = $dbh->selectrow_array($stmt);
+                    }
+                    $dbh->disconnect();
+                    my @gdisp = map { $gvals[$_] ? sprintf("%.2f", $gvals[$_]) : "" } (0, 2, 4);
+                    $val .= join("", @gdisp) ? "(" . join(", ", @gdisp) . ")" : "";
+                    my @gdisp = map { $gvals[$_] ? ucfirst(@columns_geoloc[$_])." = $gvals[$_] $gunits[$_]". ($gvals[$_+1] ? " &#177; $gvals[$_+1] $gunits[$_+1]" : "") : "" } (0, 2, 4);
+                    $opt = join("<br>", @gdisp);
+                    $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($opt)."')\"";
+                    my $tmp = join("$dlm", map { $gvals[$_] } (0, 2, 4, 1, 3, 5));
+                    $csvTxt .= $tmp.$dlm;
                 }
-                $val = join(', ',@uid);
-                $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js(join('<br>',@uname))."')\"";
-                $csvTxt .= "".join(", ",@unam)."".$dlm;
-            }
+                # --- input type = datetime|udate
+                elsif ($FORM{$Field."_TYPE"} =~ /^(datetime|udate)$/) {
+                    my $dbh = connectDbForms($formDB);
+                    my @uvals = map { "" } @columns_udate;
+                    if ($fields{$field}) {
+                        my $colnames = join(', ', @columns_udate);
+                        my $stmt = qq(SELECT $colnames FROM $table_udate WHERE id = $fields{$field});
+                        @uvals = $dbh->selectrow_array($stmt);
+                    }
+                    $dbh->disconnect();
+                    my $date = simplify_date($uvals[0], $uvals[1]);
+                    $val = $uvals[2] ? sprintf "[ %.2e - %.2e ]", $uvals[3], $uvals[2] : $date;
+                    $opt = $uvals[2] ? sprintf "[ %e - %e ]", $uvals[3], $uvals[2] : $date;
+                    $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js($opt)."')\"";
+                    $csvTxt .= $uvals[2] ? $uvals[2].$dlm.$uvals[3].$dlm : $date.$dlm;
+                }
+                # --- input type = users
+                elsif ($FORM{$Field."_TYPE"} =~ /^users/) {
+                    my @uid = split(/[, ]+/,$val);
+                    my @uname;
+                    my @unam;
+                    foreach (@uid) {
+                        push(@uname, "<B>$_</B>: ".join('',userName($_)));
+                        push(@unam, join('',userName($_)));
+                    }
+                    $val = join(', ',@uid);
+                    $opt = " onMouseOut=\"nd()\" onmouseover=\"overlib('".js(join('<br>',@uname))."')\"";
+                    $csvTxt .= "".join(", ",@unam)."".$dlm;
+                }
+            
+                # right border for the last field in a cell
+                $opt .= ($coldelim{$Field} ? " style='border-right: 2px solid #eeeeee;'":"");
 
-            # italics for NaN
-            $val = "<I>NaN</I>" if ($val eq "NaN");
-            # rounds displayed value if numeric
-            if ($val ne "" && $val =~ /^[+-]?\d+\.?\d*$/) {
-                $val = roundsd($val, $disp_sigdig);
-            }
-            $text .= "<TD align=center $opt>$val</TD>\n" if (!isok($FORM{$fs.'_TOGGLE'}) || $QryParm->{lc($fs)});
-            if ($FORM{$Field."_TYPE"} =~ /^numeric|^formula|^$/) {
-                $csvTxt .= "$fields{$field}".$dlm;
-            }
-            if ($FORM{$Field."_TYPE"} =~ /^text/) {
-                $csvTxt .= "$fields{$field}".$dlm;
+                # italics for NaN
+                $val = "<I>NaN</I>" if ($val eq "NaN");
+                # rounds displayed value if numeric
+                if ($val ne "" && $val =~ /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/) {
+                    $val = roundsd($val, $disp_sigdig);
+                }
+                $text .= "<TD align=center $opt>$val</TD>\n" if (!isok($FORM{$fs.'_TOGGLE'}) || $QryParm->{lc($fs)});
+                if ($FORM{$Field."_TYPE"} =~ /^numeric|^formula|^$/) {
+                    $csvTxt .= "$fields{$field}".$dlm;
+                }
+                if ($FORM{$Field."_TYPE"} =~ /^text/) {
+                    $csvTxt .= "$fields{$field}".$dlm;
+                }
             }
         }
     }
@@ -780,7 +796,9 @@ $header .= "<TH rowspan=3 onclick=\"sortTable('t1',$ci)\"><IMG src='/icons/sort_
 $ci++;
 $header .= "<TH rowspan=3 onclick=\"sortTable('t1',$ci)\"><IMG src='/icons/sort_both.svg'>$__{'Oper'}</TH>\n";
 foreach(@colnam) {
-    $header .= "<TH rowspan=3 class='fsdelim'></TH><TH colspan=$colspan{$_}>$_</TH>\n";
+    $header .= "<TH rowspan=3 class='fsdelim'></TH><TH colspan=$colspan{$_} rowspan=$rowspan{$_}"
+            . ($rowspan{$_} > 0 ? " style='border-bottom-width: 1px';":"").">"
+            .$FORM{"$_\_NAME"}."</TH>\n";
 }
 $header .= "<TH rowspan=3 class='fsdelim'></TH><TH rowspan=3></TH></TR>\n"; # end with comment column
 
@@ -792,9 +810,23 @@ if ($starting_date) {
     $header .= "<TH rowspan=2 align=right onclick=\"sortTable('t1',3)\"><IMG src='/icons/sort_both.svg'>$__{'Duration'}<BR>"
         ."(".($datetime_format eq "hms" ? $__{'d:HH:MM:SS'}:($datetime_format eq "hm" ? $__{'d:HH:MM'}:$__{'days'})).")</TH>";
 }
+foreach(@colnam1) {
+    (my $fs = $_) =~ s/_C.*$//;
+    $header .= "<TH "
+            .($rowspan{$fs} > 0 ? " class='fscdelim'":"")
+            ." style='border-top-width: 1px; border-bottom-width: 1px; font-size: 7pt' colspan=$colspan{$_}>".$FORM{"$_\_NAME"}."</TH>\n";
+}
+$header .= "</TR>\n";
+
+# third row (field names)
 foreach(@colnam2) {
     $ci++;
-    $header .= "<TH onclick=\"sortTable('t1',$ci)\"><IMG src='/icons/sort_both.svg'>".$_."</TH>\n" if ($_ ne "");
+    my $name_field = $FORM{"$_\_NAME"};
+    my $unit_field = $FORM{"$_\_UNIT"};
+    $unit_field = ($unit_field ne "" ? " ($unit_field)" : "");
+    $header .= "<TH onclick=\"sortTable('t1',$ci)\""
+            .($coldelim{$_} ? " class='fscdelim'":"")
+            ."><IMG src='/icons/sort_both.svg'>".htm2frac($name_field).$unit_field."</TH>\n" if ($_ ne "");
 }
 $header .= "</TR>\n";
 
@@ -812,7 +844,10 @@ if ($QryParm->{'debug'}) {
     <LI>Constants = $max_consts</LI>
     <LI>Formulas = ".join(',',@formulas)."</LI>
     <LI>Fieldsets = ".join(',',@fieldsets)."</LI>
-    <LI>Field names = ".join(";", map { join(",", @$_) } @field_names)."</LI>
+    <LI>Column names = ".join(";", map { join(",", $_) } @colnam)."</LI>
+    <LI>Column names 1 = ".join(";", map { join(",", $_) } @colnam1)."</LI>
+    <LI>Column names 2 = ".join(";", map { join(",", $_) } @colnam2)."</LI>
+    <LI>Colspan keys = ".join(";", map { "<B>$_</B>: ".join(",", $colspan{$_}) } sort keys %colspan)."</LI>
     <LI>Filter = $filter</LI>
     <LI>Operators = ".join(",",@OpersSelList)."</LI>
     <LI>Duration max = $dur_max</LI>
