@@ -811,11 +811,12 @@ if (isok($FORM{QUALITY_CHECK})) {
 print qq[</td>
   </tr>
 </table>
-<table style="border: 0" >
+<table style="border: 0">
   <tr>
-    <td style="border: 0" valign="top">
+    <td class="tdform">
         <fieldset class='fieldset1'>
         <legend class='legend1'>$__{'Where, When, and Who'}</legend>
+        <div>
         <fieldset class='fieldset3'><p class="parform" align=\"right\">
 ];
 
@@ -854,7 +855,7 @@ if ($starting_date) {
 }
 
 # Add mandatory operator input
-print "<table><tr><td style='border:0'><B>$__{'Operator(s)'}:</B> </td><td style='border:0'>
+print "<table><tr><td class='tdform'><B>$__{'Operator(s)'}:</B> </td><td style='border:0'>
             <select name='operators' size='5' multiple='multiple'
                 onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{'Select operator(s)'})."')\">";
 my @uid = @operators; # $client if 'new', or @operators if 'edit'
@@ -874,7 +875,7 @@ foreach my $u (@uid){
 print qq(</select>
     </td></tr></table>
     </P></fieldset>
-    </fieldset>);
+    </fieldset></div>);
 
 my @displayed_fields;
 
@@ -892,14 +893,14 @@ foreach (@columns) {
                    ."<IMG id='plus$fs' src='/icons/plus.gif' class='legend-icon' style='display:none' onClick=\"toggleFieldset(event)\""
                    ." onMouseOut=\"nd()\" onmouseover=\"overlib('<B>".js($name)."</B>',CAPTION,'$fs')\">";
         print "<fieldset class='fieldset1'><legend class='legend1'>$collapse"."<SPAN id='legend$fs'>$name</SPAN></legend>";
-        print "<div id='$fs'><table width=\"100%\"><tr>";
+        print "<div id='$fs'><table><tr>";
         my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$fs\_CELLS"});
         my $row = ($fsdir =~ /ROWS/i ? "1":"0"); # true if splitted into rows
         my $dlm = ($row ? "&emsp;&emsp; ":"<BR>");
         foreach my $i (1..$fscells) {
             my $fsc = sprintf("$fs\_C%02d", $i);
             my $fsc_name = $FORM{"$fsc\_NAME"};
-            print "<td style='border:0' valign='top'>";
+            print "<td class='tdform'>";
             if (!$row) {
                 print "<fieldset class='fieldset2'>";
                 print "<legend class='legend2'>$fsc_name</legend>" if ($fsc_name ne "");
@@ -977,7 +978,7 @@ foreach (@columns) {
                             push(@uid, $op) if (!grep(/^$op$/, @uid));
                         }
                     }
-                    print "<table><tr><td style='border:0'>$txt: </td><td style='border:0'><select name=\"$field\" size=\"$size\" multiple=multiple
+                    print "<table><tr><td class='tdform'>$txt: </td><td style='border:0'><select name=\"$field\" size=\"$size\" multiple=multiple
                         onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\">";
                     foreach my $u (@uid){
                         my $sel = (grep(/^$u$/, @seluid) ? "selected":"");

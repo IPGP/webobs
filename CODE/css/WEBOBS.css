@@ -407,8 +407,14 @@ table.Dcalnd a:hover {
 }
 .parform {
     margin-left: 20px;
-    line-height: 20pt;
+    line-height: 16pt;
     display: inline-block;
+}
+.tdform {
+    text-align: right;
+    vertical-align: top;
+    white-space: nowrap;
+    border: 0;
 }
 .msk {
     font-weight: bold;
@@ -961,6 +967,7 @@ tr.tableSplit td{
 }
 
 td.udateRow {
+    white-space: nowrap;
     border: none;
 }
 

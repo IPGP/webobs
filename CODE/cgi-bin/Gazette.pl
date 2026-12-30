@@ -296,8 +296,8 @@ print <<"FIN";
     <label for="SUBJECT">$__{'Subject'}:<span class="small">$__{'string'}</span></label><input type="text" name="SUBJECT" id="SUBJECT" value=""><br/>
 
     <p style="margin: 0px; text-align: center">
-        <input type="button" id="sendbutton" name="sendbutton" value="$__{'Save'}" onclick="sendPopup(); return false;" />&nbsp;
-        <input type="button" value="$__{'Cancel'}" onclick="closePopup(); return false" />
+        <input type="button" value="$__{'Cancel'}" onclick="closePopup(); return false" />&nbsp;
+        <input type="button" id="sendbutton" name="sendbutton" value="$__{'Save'}" style="font-weight: bold" onclick="sendPopup(); return false;" />
     </p>
     </form>
 FIN

@@ -53,6 +53,8 @@ use Try::Tiny;
 use IO::Socket;
 use WebObs::Config;
 use WebObs::Users;
+use WebObs::i18n;
+use Locale::TextDomain('webobs');
 $|=1;
 
 set_message(\&webobs_cgi_msg);
@@ -611,8 +613,8 @@ Identifications&nbsp;$go2top
     <label for="comment">Comment:<span class="small">free string</span></label>
     <input type="text" name="comment" value=""/><br/>
     <p style="margin: 0px; text-align: center">
-        <input type="button" name="sendbutton" value="send" onclick="sendPopupUser(); return false;" />
-        <input type="button" value="cancel" onclick="closePopup(); return false" />
+        <input type="button" value="$__{'Cancel'}" onclick="closePopup(); return false" />
+        <input type="button" name="sendbutton" value="$__{'Save'}" style="font-weight: bold" onclick="sendPopupUser(); return false;" />
     </p>
     </form>
     <form id="overlay_form_group" class="overlay_form" style="display:none">
@@ -627,8 +629,8 @@ Identifications&nbsp;$go2top
     <!--<input type="text" name="uid" id="uid" value=""/><br/>-->
     <select name="uid" id="uid" size="5" multiple>$selusers</select><br/>
     <p style="margin: 0px; text-align: center">
-        <input type="button" name="sendbutton" value="send" onclick="sendPopupGroup(); return false;" />
-        <input type="button" value="cancel" onclick="closePopup(); return false" />
+        <input type="button" value="$__{'Cancel'}" onclick="closePopup(); return false" />
+        <input type="button" name="sendbutton" value="$__{'Save'}" style="font-weight: bold" onclick="sendPopupGroup(); return false;" />
     </p>
     </form>
 
@@ -712,7 +714,8 @@ PostBoard subscriptions&nbsp;$go2top
     <label>Action:<span class="small">system() cmd</span></label>
     <input type="text" name="act" value=""/><br/>
     <p style="margin: 0px; text-align: center">
-        <input type="button" name="sendbutton" value="send" onclick="sendPopupNotf(); return false;" /> <input type="button" value="cancel" onclick="closePopup(); return false" />
+        <input type="button" value="$__{'Cancel'}" onclick="closePopup(); return false" />
+        <input type="button" name="sendbutton" value="$__{'Save'}" style="font-weight: bold" onclick="sendPopupNotf(); return false;" />
     </p>
     </form>
 
@@ -786,7 +789,8 @@ Authorizations&nbsp;$go2top
     <label>Authorization:<span class="small">1=Read,2=Edit,4=Adm</span></label>
     <input type="text" name="auth" value=""/><br/>
     <p style="margin: 0px; text-align: center">
-        <input type="button" name="sendbutton" value="send" onclick="sendPopupAuth(); return false;" /> <input type="button" value="cancel" onclick="closePopup(); return false" />
+        <input type="button" value="$__{'Cancel'}" onclick="closePopup(); return false" />
+        <input type="button" name="sendbutton" value="$__{'Save'}" style="font-weight: bold" onclick="sendPopupAuth(); return false;" />
     </p>
     </form>
 EOPART2
