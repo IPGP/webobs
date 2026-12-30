@@ -11,6 +11,10 @@ $(document).ready(function() {
     $(window).scroll(function(event) {
         $('.voies-dynamiques').css('left', window.pageXOffset);
     });
+    if (SCB.SGRAM > 0) {
+        $('#sgramopacity').val(SCB.SGRAMOPACITY);
+        showsgram();
+    }
     // big arrows ?
     if ($('#Larrow').length) {
         $('#Larrow').css('height', $(document).height() + 'px');
@@ -73,6 +77,7 @@ $(document).keydown(function(e) {
         if (e.key == "S") {
             $('#sgramslider').val(10);
             $('.sgram').css('opacity', 1);
+            $('#sgramopacity').val(1);
         }
         if (e.key == "t" || e.key == "r") {
             var y = parseInt($('#sgramslider').val());
@@ -199,6 +204,11 @@ function zoom_tag(zoom) {
     $('#eventStart,#eventEnd,#eventSP').each(function() {
         $(this).css('left', ($(this).position().left - SCB.DX) * zoom + SCB.DX + 'px');
     });
+}
+
+// ---- flip image to next/previous hour or minute
+function flip(arg) {
+    window.location.href = SCB.PROG + '&date=' + arg + '&sgramopacity=' + $('#sgramopacity').val() + '&sgram=' + ($('#sgramslider').val() > 0);
 }
 
 // ---- load another sefran in its own window for a given hour

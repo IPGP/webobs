@@ -91,6 +91,7 @@ my $voies_classiques = $cgi->url_param('va');
 my $date   = $cgi->url_param('date') // "";
 my $high   = $cgi->url_param('high') // 0;
 my $sx     = $cgi->url_param('sx') // 0;
+my $sgram  = $cgi->url_param('sgram') || 0;
 my $sgram_opacity = $cgi->url_param('sgramopacity');
 my $replay = $cgi->url_param('replay') // 0;
 my $hpx    = $cgi->url_param('hpx') // 0;
@@ -289,6 +290,7 @@ var SCB = {
     WIDTHVOIES : $largeur_voies,
     CHANNELNB : $#streams + 1,
     STREAMS : ["$sefran_streams"],
+    SGRAM : $sgram,
     SGRAMOPACITY : $sgram_opacity,
     DX : $dx_mctag,
     SX : $sx,
@@ -516,7 +518,8 @@ if (!$date) {
     print "</TABLE>";
     if ($sgramOK) {
         print    "<INPUT type=hidden name=\"sgramslider\" id=\"sgramslider\" value=\"0\">",
-          "<INPUT type=hidden name=\"sgram\" id=\"sgramopacity\" value=\"$SEFRAN3{SGRAM_OPACITY}\">";
+          "<INPUT type=hidden name=\"sgram\" value=\"$sgram\">",
+          "<INPUT type=hidden name=\"sgramopacity\" id=\"sgramopacity\" value=\"$SEFRAN3{SGRAM_OPACITY}\">";
     }
 
     print "<TABLE>";
@@ -787,8 +790,8 @@ if ($date) {
     my $fileMC = "$MC3{FILE_PREFIX}$Yc$mc.txt";
     my $date_deb; # starting date (relative)
     my $date_nbm; # number of files
-    my $date_prec = my $dprec = "";
-    my $date_suiv = my $dsuiv = "";
+    my $date_prev = my $dprev = "";
+    my $date_next = my $dnext = "";
     my $idarg = "";
     my $sop = "&sgramopacity=$sgram_opacity";
 
@@ -807,24 +810,24 @@ if ($date) {
             $date_nbm = $MC3{WINDOW_LENGTH_MINUTE};
         }
         $date_deb = 0;
-        $date_prec = strftime('%Y%m%d%H%M',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)-60));
-        $dprec = strftime('Jump to %Y-%m-%d <b>%H:%M</b>',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)-60));
-        $date_suiv = strftime('%Y%m%d%H%M',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)+60));
-        $dsuiv = strftime('Jump to %Y-%m-%d <b>%H:%M</b>',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)+60));
+        $date_prev = strftime('%Y%m%d%H%M',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)-60));
+        $dprev = strftime('Jump to %Y-%m-%d <b>%H:%M</b>',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)-60));
+        $date_next = strftime('%Y%m%d%H%M',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)+60));
+        $dnext = strftime('Jump to %Y-%m-%d <b>%H:%M</b>',gmtime(timegm(0,$Mc,$Hc,$dc,$mc-1,$Yc-1900)+60));
         $idarg = "&id=$id";
     } else {
         $date_deb = -1;
         $date_nbm = 61;
-        $date_prec = strftime('%Y%m%d%H',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)-3600));
-        $dprec = strftime('Jump to %Y-%m-%d <b>%Hh</b>',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)-3600));
-        $date_suiv = strftime('%Y%m%d%H',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)+3600));
-        $dsuiv = strftime('Jump to %Y-%m-%d <b>%Hh</b>',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)+3600));
+        $date_prev = strftime('%Y%m%d%H',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)-3600));
+        $dprev = strftime('Jump to %Y-%m-%d <b>%Hh</b>',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)-3600));
+        $date_next = strftime('%Y%m%d%H',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)+3600));
+        $dnext = strftime('Jump to %Y-%m-%d <b>%Hh</b>',gmtime(timegm(0,0,$Hc,$dc,$mc-1,$Yc-1900)+3600));
     }
 
     # prev+next hour 'big arrows'
     if (!$dep && defined($SEFRAN3{BIGARROWS})) {
-        print "<div id=\"Larrow\" onClick=\"location.href='$prog&date=$date_prec$sop&sx=1'\" onMouseOut=\"\$('#Larrow').css('opacity',0); nd()\" onMouseOver=\"\$('#Larrow').css('opacity',0.7); overlib('$dprec',WIDTH,150)\">&nbsp;</div>";
-        print "<div id=\"Rarrow\" onClick=\"location.href='$prog&date=$date_suiv$sop'\"      onMouseOut=\"\$('#Rarrow').css('opacity',0); nd()\" onMouseOver=\"\$('#Rarrow').css('opacity',0.7); overlib('$dsuiv',WIDTH,150)\">&nbsp;</div>";
+        print "<div id=\"Larrow\" onClick=\"flip('$date_prev&sx=1');\" onMouseOut=\"\$('#Larrow').css('opacity',0); nd()\" onMouseOver=\"\$('#Larrow').css('opacity',0.7); overlib('$dprev',WIDTH,150)\">&nbsp;</div>";
+        print "<div id=\"Rarrow\" onClick=\"flip('$date_next');\" onMouseOut=\"\$('#Rarrow').css('opacity',0); nd()\" onMouseOver=\"\$('#Rarrow').css('opacity',0.7); overlib('$dnext',WIDTH,150)\">&nbsp;</div>";
     }
 
     # control-panel fixed box (zoom,mctag toggle,next/prev buttons)
@@ -835,14 +838,14 @@ if ($date) {
     print "<span class=\"mcbouton\" onClick=\"zoom_1();return false\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($__{'Base speed'})." (1:1)')\"><SPAN class=\"keycap\">=</SPAN></span>\n";
     print "<span class=\"mcbouton\" onClick=\"zoom_out();return false\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($__{'Decrease speed'})." (&divide;2)')\"><SPAN class=\"keycap\">&minus;</SPAN></span>\n";
     print "<span class=\"mcbouton\" onClick=\"shrinkmctags();return false\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($__{'showmctags_help'})."')\"><SPAN class=\"keycap\"><IMG src=\"/icons/mctag.png\" style=\"vertical-align:middle\"></SPAN></span>\n";
-    print "<span class=\"mcbouton\" onClick=\"location.href='$prog&date=$date_prec$idarg'\" onMouseOut=\"nd()\" onMouseOver=\"overlib('$dprec')\"><SPAN class=\"keycap\">&larr;</SPAN></span>\n";
-    print "<span class=\"mcbouton\" onClick=\"location.href='$prog&date=$date_suiv$idarg'\" onMouseOut=\"nd()\" onMouseOver=\"overlib('$dsuiv')\"><SPAN class=\"keycap\">&rarr;</SPAN></span>\n";
+    print "<span class=\"mcbouton\" onClick=\"flip('$date_prev$idarg');\" onMouseOut=\"nd()\" onMouseOver=\"overlib('$dprev')\"><SPAN class=\"keycap\">&larr;</SPAN></span>\n";
+    print "<span class=\"mcbouton\" onClick=\"flip('$date_next$idarg');\" onMouseOut=\"nd()\" onMouseOver=\"overlib('$dnext')\"><SPAN class=\"keycap\">&rarr;</SPAN></span>\n";
     print "<span class=\"mcbouton\" onClick=\"quit();return false\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($__{'Quit this event without saving changes'})."')\"><SPAN class=\"keycap\"><IMG src=\"/icons/cancel.png\" style=\"vertical-align:middle\"></SPAN></span>\n";
     if ($sgramOK) {
         print "<BR><DIV class=\"slidecontainer\"><A href=\"#\" onClick=\"showsgram();return false\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($__{'showsgram_help'})."')\">",
           "<IMG src=\"/icons/sgram.png\" border=1 style=\"vertical-align:middle\"></A> ",
           "<INPUT type=\"range\" min=\"0\" max=\"10\" value=\"0\" class=\"slider\" name=\"sgramslider\" id=\"sgramslider\" onMouseOut=\"nd()\" onMouseOver=\"overlib('".js($__{'Adjust Spectrogram opacity'})."')\"></div>\n",
-          "<INPUT type=hidden name=\"sgram\" id=\"sgramopacity\" value=\"$SEFRAN3{SGRAM_OPACITY}\">";
+          "<INPUT type=hidden name=\"sgramopacity\" id=\"sgramopacity\" value=\"$SEFRAN3{SGRAM_OPACITY}\">";
     }
     print "</div>";
     print "</div>";
