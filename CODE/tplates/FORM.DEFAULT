@@ -57,6 +57,9 @@ QUALITY_OPERATORS|+ADMIN
 # default is descending order for showGENFORM.pl (set YES for ascending)
 SORT_ASCENDING|NO
 
+# numerical value rounding (significant digit)
+DISPLAY_SIGNIFICANT_DIGIT|4
+
 # default window time for showGENFORM.pl (in days)
 DEFAULT_DAYS|365
 
@@ -74,35 +77,49 @@ COMMENT_HELP|Note here any important things that complement the data!
 INPUT01_NAME|Text input1
 INPUT01_UNIT|Unit1
 INPUT01_TYPE|text(10)
+
 INPUT02_NAME|List input2
 INPUT02_UNIT|Unit2
 INPUT02_TYPE|list: FORM_DEMO_list.conf
 INPUT02_FILT|YES
+
 INPUT03_NAME|Numeric input3
 INPUT03_UNIT|Unit3
 INPUT03_TYPE|numeric(5)
+
 INPUT04_NAME|Numeric input4
 INPUT04_UNIT|Unit4
 INPUT04_TYPE|numeric(5)
+
 INPUT05_NAME|Checkbox input5
 INPUT05_TYPE|checkbox:checked
+
 INPUT06_NAME|Image input6
 INPUT06_TYPE|image(60)
+
 INPUT07_NAME|Shapefile input7
 INPUT07_TYPE|shapefile(350)
+
 INPUT08_NAME|Sample analysis
 INPUT08_TYPE|datetime(ymd)
+
 INPUT09_NAME|Geographic coordinates
 INPUT09_TYPE|geoloc
+
 INPUT10_NAME|Universal date
 INPUT10_TYPE|udate(HMS)
+
+# --- Constants
+CONST01_NAME|A constant
+CONST01_VALUE|10
 
 # --- Outputs names, units, and types
 # valid types: formula: (algebric formula using INPUT and/or OUTPUT), text: (html text to display)
 OUTPUT01_NAME|Formula output1
 OUTPUT01_UNIT|no unit
-OUTPUT01_TYPE|formula: (INPUT01-INPUT03)*2 + INPUT04/10
+OUTPUT01_TYPE|formula: (INPUT01-INPUT03)*2 + INPUT04/CONST01
 OUTPUT01_HELP|this is a formula with simple arithmetics
+
 OUTPUT02_NAME|Formula output2
 OUTPUT02_UNIT|no unit
 OUTPUT02_TYPE|formula: mean(INPUT03,INPUT04,OUTPUT01)
@@ -113,17 +130,20 @@ OUTPUT02_HELP|this is a formula with MEAN function
 
 # note: first column starts with the mandatory date/site/operator fieldset
 COLUMN01_LIST|FIELDSET01
-COLUMN02_LIST|FIELDSET02,FIELDSET03,FIELDSET04,FIELDSET05,FIELDSET06,FIELDSET07,FIELDSET08
+COLUMN02_LIST|FIELDSET02,FIELDSET03,FIELDSET04,FIELDSET05,FIELDSET06,FIELDSET07
 
 # first fieldset name, number of cells and list of fields for each column
 FIELDSET01_NAME|Fieldset A
 FIELDSET01_CELLS|1,COLS
+FIELDSET01_C01_NAME|FS A Cell 1
 FIELDSET01_C01|INPUT01,INPUT02,INPUT05
 
 # second fieldset with 2 columns
 FIELDSET02_NAME|Fieldset B
 FIELDSET02_CELLS|2,COLS
+FIELDSET02_C01_NAME|FS B Cell 1
 FIELDSET02_C01|INPUT03,INPUT04
+FIELDSET02_C02_NAME|FS B Cell 2
 FIELDSET02_C02|OUTPUT01
 
 # third fieldset with toggle view
@@ -145,14 +165,10 @@ FIELDSET05_C01|INPUT07
 # Date Time type Fieldset
 FIELDSET06_NAME|Fieldset F
 FIELDSET06_CELLS|1,COLS
-FIELDSET06_C01|INPUT08
+FIELDSET06_C01_NAME|FS F cell 1
+FIELDSET06_C01|INPUT08,INPUT10
 
 # Geographic coordinates type Fieldset
 FIELDSET07_NAME|Fieldset G
 FIELDSET07_CELLS|1,COLS
 FIELDSET07_C01|INPUT09
-
-# Universal date type Fieldset
-FIELDSET08_NAME|Fieldset H
-FIELDSET08_CELLS|1,COLS
-FIELDSET08_C01|INPUT10

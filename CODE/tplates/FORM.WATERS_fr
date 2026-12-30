@@ -50,6 +50,9 @@ OPERATORS_LIST|+DUTY
 # default is descending order for showGENFORM.pl (set YES for ascending)
 SORT_ASCENDING|NO
 
+# numerical value rounding (significant digit)
+DISPLAY_SIGNIFICANT_DIGIT|4
+
 # default window time for showGENFORM.pl (in days)
 DEFAULT_DAYS|3650
 
