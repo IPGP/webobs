@@ -18,9 +18,9 @@ We also provide a ready-to-use Docker image and docker-compose setup to deploy W
 <a name="latest"></a>
 ## Download the latest release
 
-- [WebObs-2.9.0.tar.gz](https://github.com/IPGP/webobs/releases/download/v2.9.0/WebObs-2.9.0.tar.gz) (104 Mb) updated October 17, 2026
-- [Release notes](https://github.com/IPGP/webobs/blob/v2.9.0/release-notes.md) (see also the [What's new?](#whatsnew) section below)
-- [User manual](https://github.com/IPGP/webobs/releases/download/v2.9.0/WebObs_Manual.pdf) (in progress)
+- [WebObs-2.9.1.tar.gz](https://github.com/IPGP/webobs/releases/download/v2.9.1/WebObs-2.9.1.tar.gz) (104 Mb) updated December 30, 2026
+- [Release notes](https://github.com/IPGP/webobs/blob/v2.9.1/release-notes.md) (see also the [What's new?](#whatsnew) section below)
+- [User manual](https://github.com/IPGP/webobs/releases/download/v2.9.1/WebObs_Manual.pdf) (in progress)
 - And, for a first install:
   - Mandatory (license free): **Matlab runtime** for [Linux 64bit](http://www.ipgp.fr/~beaudu/webobs/MCR_Runtime/MCR_R2011b_glnxa64_installer.zip) (386 Mb) or [Linux 32bit](http://www.ipgp.fr/~beaudu/webobs/MCR_Runtime/MCR_R2011b_glnx86_installer.zip) (389 Mb)
   - Recommanded: **ETOPO1** (see [below](#srtm1) for download and install)
@@ -194,8 +194,8 @@ Your WebObs installation is now linked to the GitHub repository.
 ### What's new in the 2.9?
 - new gridmaps request form to make merged grid maps;
 - multiple projects, closing project make events, and improved display in nodes and grids;
-- data completion indicator and sorted columns in forms;
-- improved gnss BASELINES plots and new VFLOW summary graph (dynamic vectors map, thanks to N. Zito, C. Monat, B. Doré);
+- data completion indicator, sorted columns, dictionnary lists, constants, and rounded values in forms (thanks to A. Desimeur, J. Villeneuve and E. Chilin);
+- improved gnss BASELINES and MODELLING plots, and new VFLOW summary graph (dynamic vectors map, thanks to N. Zito, C. Monat, B. Doré);
 - minor to moderate fixes.
 
 ### What's new in the 2.8?

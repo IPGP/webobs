@@ -19,8 +19,11 @@ If you have any question which is not answered in the user manual, do not hesita
 
 1. **FORMS**:
     1. have a data completion indicator (number of not empty inputs) for each record, and each column of the data table can be sorted.
-    2. new type of variable CONSTxx to define numerical constants in formulas/
+    2. new type of variable `CONSTxx_VALUE` to define numerical constants in formulas, with optional `CONSTxx_NAME` and `CONSTxx_UNIT`.
     3. INPUT type list can include 'dictionary' with INPUTxx columns that will be filled for each item.
+    4. new variable `DISPLAY_SIGNIFICANT_DIGIT` to round numerical values in table display.
+    5. new variable `FIELDSET_Cxx_NAME` will display a title for each fieldset cell.
+    6. the form page allows collapse/expand of each fielset area.
 
 1. **GRIDS and NODES** can have multiple projects. A project is now a specific event associated to a creation date, a single author, and a single assignee. Projects appear in the grid node table and can be used as a filter to display only nodes with project. A project can be edited or closed; in that case it is converted to a normal dated event where the assignee becomes one of the operators.
 
@@ -55,6 +58,7 @@ If you have any question which is not answered in the user manual, do not hesita
 1. Postboard cannot send email anymore to invalid users. 
 1. Data export in hypomap procs now works again.
 1. "Event Loc" checkbox in sefran3 now works if unchecked (no loc request).
+1. Spectrogram display and opacity value is now preserved when flipping previous/next hour.
 
 ## v2.8.3b  (August 2026)
 ### New features
