@@ -44,6 +44,9 @@ DATETIME_FORMAT|hm
 # if YES, use start and end date/time for each record
 STARTING_DATE|YES
 
+# universal dates (years current era) allowed in date edit/display (not functionnal)
+UDATE|NO
+
 # may contain any +GID and/or UID list (comma separated)
 OPERATORS_LIST|+DUTY
 

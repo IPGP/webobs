@@ -504,7 +504,7 @@ foreach my $fs (@fieldsets) {
                     my @gunits = ("decimal degrees", "decimal degrees", "decimal degrees", "meters", "meters", "meters", "meters");
                     my $tmp = join($dlm, map { "$name_field / ".$gtitles[$_]." ($gunits[$_])" } (0..$#gtitles));
                     $csvTxt .= $dlm.$tmp;
-                } elsif ($type_field eq "udate" and isok($FORM{UDATE})) {
+                } elsif ($type_field eq "udate" && isok($FORM{UDATE})) {
                     $csvTxt .= $dlm.$name_field." / yce_max".$dlm.$name_field." / yce_min";
                 } else {
                     $csvTxt .= $dlm.$name_field.$unit_field;
@@ -715,7 +715,7 @@ for (my $j = 0; $j <= $#rows; $j++) {
                     $csvTxt .= $tmp.$dlm;
                 }
                 # --- input type = datetime|udate
-                elsif ($FORM{$Field."_TYPE"} =~ /^(datetime|udate)$/) {
+                elsif ($FORM{$Field."_TYPE"} =~ /^(datetime|udate)/) {
                     my $dbh = connectDbForms($formDB);
                     my @uvals = map { "" } @columns_udate;
                     if ($fields{$field}) {
