@@ -200,17 +200,38 @@ sub datetime2maxmin {
 sub datetime_input {
     my ($formref, $field, $uvals, $title) = @_;
     my @uvals = @$uvals;
+    
+    my $Ctod = time();
+    my @tod = localtime($Ctod);
+    
     $title = $title ne "" ? $title : "Date";
     my %FORM = %{$formref};
     my ($sel_y2, $sel_m2, $sel_d2, $sel_hr2, $sel_mn2, $sel_sec2);
-    my $type = $field eq "edate" || $field eq "sdate" ? "udate($FORM{DATETIME_FORMAT})" : $FORM{uc($field."_TYPE")};
+    my $type = $FORM{uc($field."_TYPE")};
+    if ($field =~ /^(edate|sdate|datetime)$/) {
+        my ($fmt,$default) = split (/:/, $FORM{DATETIME_FORMAT});
+        $type = "udate($fmt):$default";
+    }
     my %datetime_length = ("ymd" => 3, "hm" => 5, "hms" => 6); # Array size mapping for Date/Time inputs
-    my ($size, $default) = extract_type($type);
-    my $len = exists $datetime_length{lc($size)} ? $datetime_length{lc($size)} : 3;
+    my ($fmt, $default) = extract_type($type);
+    my $len = $datetime_length{lc($fmt)} ? $datetime_length{lc($fmt)} : 3;
     my @datetime = datetime_maxmin2array(@uvals[0..1]);
     if (scalar(@datetime) < $len) { $datetime[$len - 1] = ""; } # for a new record
 
     ($sel_y2, $sel_m2, $sel_d2, $sel_hr2, $sel_mn2, $sel_sec2) = @datetime;
+
+    if ($default eq "now" && $FORM{BANG} && !$sel_y2 && !$sel_m2 && !$sel_d2) {
+        $sel_d2 = strftime('%d', @tod);
+        $sel_m2 = strftime('%m', @tod);
+        $sel_y2 = strftime('%Y', @tod);
+        if ($len > 4) {
+            $sel_hr2 = strftime('%H', @tod);
+            $sel_mn2 = strftime('%M', @tod);
+        }
+        if ($len > 5) {
+            $sel_sec2 = strftime('%S', @tod);
+        }
+    }
 
     my $ovl = "onMouseOut=\"nd()\" onMouseOver=\"overlib('"."$__{'Date/time must be in'} ".sprintf("GMT%+03d", $FORM{TZ})."')\"";
 
@@ -221,20 +242,13 @@ sub datetime_input {
         }
     }
 
-    my $Ctod = time();
-    my @tod = localtime($Ctod);
     my $currentYear = strftime('%Y', @tod);
-    my @yearList = ($FORM{BANG}..$currentYear);
+    my @yearList = ("", $FORM{BANG}..$currentYear);
     my @monthList  = ("","01".."12");
     my @dayList    = ("","01".."31");
     my @hourList   = ("","00".."23");
     my @minuteList = ("","00".."59");
     my @secondList = ("","00".."59");
-    if ($FORM{BANG} && !$sel_y2 && !$sel_m2 && !$sel_d2) {
-        $sel_d2 = strftime('%d', @tod);
-        $sel_m2 = strftime('%m', @tod);
-        $sel_y2 = strftime('%Y', @tod);
-    }
 
     print qq(<b>$__{$title}: </b><select name=$names{year} size="1" $ovl>);
     date_time_option(\@yearList, $sel_y2);
@@ -360,11 +374,11 @@ sub day2dhms {
 sub extract_formula {
     my $type = shift;
     my @x;
-    my ($size, $formula) = extract_type($type);
+    my ($fmt, $formula) = extract_type($type);
     while ($formula =~ /((IN|OUT)PUT[0-9]{2,3}|CONST[0-9]{2,3}|DURATION)/g) {
         push(@x,$1);
     }
-    return ($formula, $size, @x);
+    return ($formula, $fmt, @x);
 }
 
 # extract_list ($type,$form) returns %list (HoH) with $list{}{_SO_} additional key for sorting
@@ -377,19 +391,19 @@ sub extract_list {
     return %list;
 }
 
+# extract_type returns format $fmt and default value $default from "type(fmt):default"
+# $fmt can be size, option or specific format string
 sub extract_type {
-    my $type = shift;
-    my ($size, $default) = (split /:/, $type);
-    if ($size =~ /\(\d+\)$/) {
-        $size =~ s/^[a-z]+\((\d+)\)/$1/;
-    } elsif ($size =~ /\(\w+\)$/) {
-        $size =~ s/^[a-z]+\((\w+)\)/$1/;
-    } elsif ($size eq "udate") {
-         ($size, $default) = ("hm",15);
-    } else {
-        $size = 5;
+    my $val = shift;
+    # extraction must fit "type(fmt):default", "type", "type(fmt)", or "type:default" (default may contain parenthesis, e.g. formulas)
+    my ($a,$default) = split (/:/, $val);
+    my ($type, $fmt) = $a =~ /^([^(]+)(?:\(([^)]*)\))?$/;
+    if ($type eq "udate") {
+         $fmt = "hm" if ($fmt eq "");
+    } elsif ($fmt eq "") {
+        $fmt = 5;
     }
-    return ($size, $default);
+    return ($fmt, $default);
 }
 
 sub extract_text {

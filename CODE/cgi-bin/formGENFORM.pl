@@ -51,6 +51,7 @@ my $cgi = new CGI;
 $CGI::POST_MAX = 1024;
 use DBI;
 use CGI::Carp qw(fatalsToBrowser set_message);
+use Data::Dumper;
 use Fcntl qw(SEEK_SET O_RDWR O_CREAT LOCK_EX LOCK_NB);
 use Locale::TextDomain('webobs');
 use URI;
@@ -238,7 +239,7 @@ if ($action eq 'save') {
             map { $_ eq "" and $_ = undef } @values;
             my $stmt = qq(SELECT $_ FROM $tbl WHERE id = $id);
             my $iid = $dbh->selectrow_array($stmt);
-            if ($id and defined($iid)) {
+            if ($id && defined($iid) && $iid ne "") {
                 my $update = join(", ", map { "$_ = ?" } @columns);
                 my $stmt = qq(UPDATE $table_input SET $update WHERE id = $iid);
                 my $sth = $dbh->prepare($stmt);
@@ -374,8 +375,8 @@ function update_form()
            sc2[0].value = sc1[0].value;
         }
 
-        duration = (date2.getTime() - date1.getTime())/86400000;
-        var dur = duration;
+        var dur = (date2.getTime() - date1.getTime())/86400000;
+        form.duration.value = dur;
         form.durstr.value = "";
         if (dur >= 1) {
             form.durstr.value = Math.floor(dur) + " $__{day}";
@@ -419,7 +420,7 @@ foreach my $F (@lists) {
 }
 
 foreach my $f (@formulas) {
-    my ($formula, $size, @x) = extract_formula($FORM{$f."_TYPE"});
+    my ($formula, $fmt, @x) = extract_formula($FORM{$f."_TYPE"});
     # any word followed by an open parenthesis is supposed to be a math function (see math.js)...
     $formula =~ s/\b(pi)\b/Math.PI/ig;
     $formula =~ s/(\w+\()/math.$1/g;
@@ -892,7 +893,7 @@ foreach (@columns) {
                    ." onMouseOut=\"nd()\" onmouseover=\"overlib('".js($__{'Click to collapse (hold <b>Ctrl</b> or <b>Cmd</b> to collapse all fieldsets)'})."',CAPTION,'$fs')\">"
                    ."<IMG id='plus$fs' src='/icons/plus.gif' class='legend-icon' style='display:none' onClick=\"toggleFieldset(event)\""
                    ." onMouseOut=\"nd()\" onmouseover=\"overlib('<B>".js($name)."</B>',CAPTION,'$fs')\">";
-        print "<fieldset class='fieldset1'><legend class='legend1'>$collapse"."<SPAN id='legend$fs'>$name</SPAN></legend>";
+        print "<fieldset class='fieldset1'><legend class='legend1'>$collapse"."<SPAN id='legend$fs'>$name</SPAN></legend>\n";
         print "<div id='$fs'><table><tr>";
         my ($fscells,$fsdir) = split(/[, ]/,$FORM{"$fs\_CELLS"});
         my $row = ($fsdir =~ /ROWS/i ? "1":"0"); # true if splitted into rows
@@ -914,8 +915,8 @@ foreach (@columns) {
                 my $help = htmlspecialchars($FORM{"$Field\_HELP"});
                 my $field = lc($Field);
                 my $input_id = ( $action eq "new" ? $temp_dir : uc($form."/record".$id) )."/".$Field;
-                my ($size, $default) = extract_type($type);
-                if ($action ne 'edit' && $default ne "") {
+                my ($fmt, $default) = extract_type($type);
+                if ($action ne 'edit' && $default ne "" && !($type =~ /^(datetime|udate)/)) {
                     $prev_inputs{$field} = $default;
                 }
                 my $txt = "<B>$name</B>".($unit ne "" ? " ($unit)":"");
@@ -938,7 +939,7 @@ foreach (@columns) {
                         }
                         print "$dlm";
                     } else {
-                        my $multi = ( $size eq "multiple" ? "multiple" : "" );
+                        my $multi = ( $fmt eq "multiple" ? "multiple" : "" );
                         print "$txt = <select name=\"$field\"
                             onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\" $multi><option value=\"\"></option>";
                         for (@list_keys) {
@@ -978,7 +979,7 @@ foreach (@columns) {
                             push(@uid, $op) if (!grep(/^$op$/, @uid));
                         }
                     }
-                    print "<table><tr><td class='tdform'>$txt: </td><td style='border:0'><select name=\"$field\" size=\"$size\" multiple=multiple
+                    print "<table><tr><td class='tdform'>$txt: </td><td style='border:0'><select name=\"$field\" size=\"$fmt\" multiple=multiple
                         onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\">";
                     foreach my $u (@uid){
                         my $sel = (grep(/^$u$/, @seluid) ? "selected":"");
@@ -991,7 +992,7 @@ foreach (@columns) {
                     $hlp = ($help ne "" ? $help:"$__{'Enter a value for'} $Field");
                     my $value = $prev_inputs{$field};
                     $value =~ s/"/&quot;/g;
-                    print "$txt = <input type=text size=\"$size\" name=\"$field\" value=\"$value\"
+                    print "$txt = <input type=text size=\"$fmt\" name=\"$field\" value=\"$value\"
                         onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\">$dlm";
 
                 # --- INPUT type 'checkbox'
@@ -1002,7 +1003,7 @@ foreach (@columns) {
 
                 # --- INPUT type 'image'
                 } elsif ($field =~ /^input/ && $type =~ /^image/) {
-                    my $height = $size ? $size : $DEFAULT_HEIGHT;
+                    my $height = $fmt ? $fmt : $DEFAULT_HEIGHT;
                     $height = ( ( $height >= $MIN_HEIGHT && $height <= $MAX_HEIGHT ) ? $height : $DEFAULT_HEIGHT );
                     my $delay = ( ( $default >= $MIN_DELAY && $default <= $MAX_DELAY ) ? $default : $DEFAULT_DELAY );
                     my $base_url = "formUPLOAD.pl?object=$input_id&doc=SPATH_GENFORM_IMAGES&form=$form&height=$height&delay=$delay";
@@ -1017,7 +1018,7 @@ foreach (@columns) {
 
                 # --- INPUT type 'shapefile'
                 } elsif ($field =~ /^input/ && $type =~ /^shapefile/) {
-                    my $height = $size ? $size : $DEFAULT_HEIGHT;
+                    my $height = $fmt ? $fmt : $DEFAULT_HEIGHT;
                     $height = ( ( $height >= $LL_MIN_HEIGHT && $height <= $LL_MAX_HEIGHT ) ? $height : $LL_DEFAULT_HEIGHT )."px";
                     my $base_url = "formUPLOAD.pl?object=$input_id&doc=SHAPEFILE";
                     if ($site) {
@@ -1047,14 +1048,14 @@ foreach (@columns) {
                     my @msgs = ("a latitude", "a northern error", "a longitude", "an eastern error", "an elevation", "an elevation error");
                     my @msgu = ("decimal degrees", "meters", "decimal degrees", "meters", "meters", "meters");
                     my @units = ("°N", "m", "°E", "m", "m", "m");
-                    print "<fieldset class='fieldset3'><table>";
+                    print "<fieldset class='fieldset3'><table>\n";
                     foreach my $j (0 .. scalar(@columns_geoloc) - 1) {
                         print $j % 2 eq 0 ? "<tr>" : "";
                         $hlp = ($help ne "" ? $help:"$__{'Enter '.$msgs[$j].' (in '.$msgu[$j].') for'} $Field");
                         (my $label = ucfirst($columns_geoloc[$j])." ($units[$j])") =~ s/_/ /g;
-                        print "<td class=\"udateRow\"><label> $label =</label><input type=text pattern=\"[0-9\\.\\-]*\" size=\"$size\" class=\"inputNum\"
+                        print "<td class=\"udateRow\"><label> $label =</label><input type=text pattern=\"[0-9\\.\\-]*\" size=\"$fmt\" class=\"inputNum\"
                             name=\"$field\_$columns_geoloc[$j]\" value=\"$gvals[$j]\"
-                            onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\"></td>";
+                            onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\"></td>\n";
                         print $j % 2 eq 1 ? "</tr>" : "";
                     }
                     print "</table>";
@@ -1075,15 +1076,15 @@ foreach (@columns) {
                 # --- INPUT type 'numeric' (default)
                 } elsif ($field =~ /^input/) {
                     $hlp = ($help ne "" ? $help:"$__{'Enter a numerical value for'} $Field");
-                    print "$txt = <input type=text pattern=\"[0-9\\.\\-]*\" size=\"$size\" class=inputNum name=\"$field\" value=\"$prev_inputs{$field}\"
+                    print "$txt = <input type=text pattern=\"[0-9\\.\\-]*\" size=\"$fmt\" class=inputNum name=\"$field\" value=\"$prev_inputs{$field}\"
                         onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\">$dlm";
 
                 # --- OUTPUT type 'formula'
                 } elsif ($field =~ /^output/ && $type =~ /^formula/) {
-                    my ($formula, $size, @x) = extract_formula($type);
-                    if ($size > 0) {
+                    my ($formula, $fmt, @x) = extract_formula($type);
+                    if ($fmt > 0) {
                         $hlp = ($help ne "" ? $help:"$Field = $formula");
-                        print "<B>$name</B> = <input size=\"$size\" readOnly class=inputNumNoEdit name=\"$field\"
+                        print "<B>$name</B> = <input size=\"$fmt\" readOnly class=inputNumNoEdit name=\"$field\"
                         onMouseOut=\"nd()\" onmouseover=\"overlib('".js($hlp)."')\">&nbsp;$unit$dlm";
                     } else {
                         print qq(<input type="hidden" name="$field">);

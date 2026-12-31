@@ -149,7 +149,7 @@ foreach (sort keys %FORM) {
 # make a hash of explicit formulas (HTML)
 my %fullformulas;
 foreach (@formulas) {
-    my ($formula, $size, @x) = extract_formula($FORM{$_."_TYPE"});
+    my ($formula, $fmt, @x) = extract_formula($FORM{$_."_TYPE"});
     my $name = $FORM{$_."_NAME"};
     my $unit = ($FORM{$_."_UNIT"} ne "" ? " (".$FORM{$_."_UNIT"}.")" : "");
     foreach (@x) {
@@ -486,8 +486,8 @@ foreach my $fs (@fieldsets) {
         my @cellfields = split(/,/, $FORM{$fsc});
         for (my $j = 0; $j <= $#cellfields; $j++) {
             my $field = $cellfields[$j];
-            my ($size, $default) = extract_type($FORM{$field."_TYPE"});
-            if ($size ne "0" && ! ($field =~ /^OUTPUT/ && $FORM{$field."_TYPE"} =~ /^text/)) {
+            my ($fmt, $default) = extract_type($FORM{$field."_TYPE"});
+            if ($fmt ne "0" && ! ($field =~ /^OUTPUT/ && $FORM{$field."_TYPE"} =~ /^text/)) {
                 push(@fields, $field);
                 $colspan{$fs}++;
                 $colspan{$fsc}++;
@@ -566,7 +566,7 @@ for (my $j = 0; $j <= $#rows; $j++) {
 
     # stores formulas
     foreach (@formulas) {
-        my ($formula, $size, @x) = extract_formula($FORM{$_."_TYPE"});
+        my ($formula, $fmt, @x) = extract_formula($FORM{$_."_TYPE"});
         foreach (@x) {
             my $f = lc($_);
             $formula =~ s/$_/\$fields{$f}/g;
