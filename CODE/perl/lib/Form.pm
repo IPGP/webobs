@@ -208,13 +208,13 @@ sub datetime_input {
     my %FORM = %{$formref};
     my ($sel_y2, $sel_m2, $sel_d2, $sel_hr2, $sel_mn2, $sel_sec2);
     my $type = $FORM{uc($field."_TYPE")};
-    if ($field =~ /^(edate|sdate|datetime)$/) {
+    if ($field =~ /^(edate|sdate)$/) {
         my ($fmt,$default) = split (/:/, $FORM{DATETIME_FORMAT});
-        $type = "udate($fmt):$default";
+        $type = "datetime($fmt):$default";
     }
-    my %datetime_length = ("ymd" => 3, "hm" => 5, "hms" => 6); # Array size mapping for Date/Time inputs
+    my %datetime_length = ("yce" => 0, "ymd" => 3, "hm" => 5, "hms" => 6); # Array size mapping for Date/Time inputs
     my ($fmt, $default) = extract_type($type);
-    my $len = $datetime_length{lc($fmt)} ? $datetime_length{lc($fmt)} : 3;
+    my $len = defined $datetime_length{lc($fmt)} ? $datetime_length{lc($fmt)} : 3;
     my @datetime = datetime_maxmin2array(@uvals[0..1]);
     if (scalar(@datetime) < $len) { $datetime[$len - 1] = ""; } # for a new record
 
@@ -250,24 +250,31 @@ sub datetime_input {
     my @minuteList = ("","00".."59");
     my @secondList = ("","00".."59");
 
-    print qq(<b>$__{$title}: </b><select name=$names{year} size="1" $ovl>);
-    date_time_option(\@yearList, $sel_y2);
-    print qq(</select>\n);
+    print qq(<fieldset class="fieldset3"><b>$__{$title}: </b>);
+    if ( $len > 0 ) {
+        print qq(<select name="$names{year}" size="1" $ovl>);
+        date_time_option(\@yearList, $sel_y2);
+        print qq(</select>\n);
 
-    print qq(<select name=$names{month} size="1" $ovl>);
-    date_time_option(\@monthList, $sel_m2);
-    print qq(</select>\n);
+        print qq(<select name="$names{month}" size="1" $ovl>);
+        date_time_option(\@monthList, $sel_m2);
+        print qq(</select>\n);
 
-    print qq( <select name=$names{day} size="1" $ovl>);
-    date_time_option(\@dayList, $sel_d2);
-    print "</select>\n";
+        print qq( <select name="$names{day}" size="1" $ovl>);
+        date_time_option(\@dayList, $sel_d2);
+        print "</select>\n";
+    } else {
+        print qq(<input type="hidden" name="$names{year}" value="$sel_y2">);
+        print qq(<input type="hidden" name="$names{month}" value="$sel_m2">);
+        print qq(<input type="hidden" name="$names{day}" value="$sel_d2">);
+    }
 
     if ( $len > 3 ) {
-        print qq(&nbsp;&nbsp;<b>$__{'Time'}: </b><select name=$names{hr} size="1" $ovl>);
+        print qq(&nbsp;&nbsp;<b>$__{'Time'}: </b><select name="$names{hr}" size="1" $ovl>);
         date_time_option(\@hourList, $sel_hr2);
         print qq(</select>\n);
 
-        print qq(<select name=$names{mn} size="1" $ovl>);
+        print qq(<select name="$names{mn}" size="1" $ovl>);
         date_time_option(\@minuteList, $sel_mn2);
         print qq(</select>\n);
     } else {
@@ -276,17 +283,17 @@ sub datetime_input {
     }
 
     if ( $len == 6 ) {
-        print qq(<select name=$names{sec} size="1" $ovl>);
+        print qq(<select name="$names{sec}" size="1" $ovl>);
         date_time_option(\@secondList, $sel_sec2);
         print qq(</select>\n);
     } else {
         print qq(<input type="hidden" name="$names{sec}" value="$sel_sec2">);
     }
-    print qq(<br>\n);
 
-    if ($type eq "udate" and isok($FORM{UDATE})) {
+    if ($field =~ /^(edate|sdate)$/ && isok($FORM{UDATE}) || $fmt eq "yce") {
         yce_input($type, $field, \@uvals);
     }
+    print "</fieldset>\n";
 }
 
 sub date_time_option {
@@ -303,8 +310,7 @@ sub date_time_option {
 sub yce_input {
     my ($type, $field, $uvals) = @_;
     my @columns_udate = ("date", "date_min", "yce", "yce_min");
-    my @units = ("", "", "maximum year before common era", "minimum year before common era");
-    my $size = extract_type("udate");
+    my @units = ("", "", "maximum year before Common Era", "minimum year before Common Era");
 
     my @uvals;
     if (defined $uvals) {
@@ -313,14 +319,14 @@ sub yce_input {
         @uvals = map {""} @columns_udate;
     }
 
-    print "<table><tr>";
+    print "<table>";
     foreach my $j (scalar(@columns_udate) - 1, 2) {
         my $hlp = ("$__{'Enter a '.$units[$j].' for '}". uc($field));
-        print qq(<td class="udateRow"><b>$columns_udate[$j] = </b><input type="text" pattern="[0-9\\.\\-]*" size="$size" class="inputNum"
+        print qq(<tr><td class="udateRow"><b>$columns_udate[$j] = </b><input type="text" pattern="[0-9\\.\\-]*" size="10" class="inputNum"
             name="$field\_$columns_udate[$j]" value="$uvals[$j]"
-            onMouseOut="nd()" onmouseover="overlib('$hlp')"></td>);
+            onMouseOut="nd()" onmouseover="overlib('$hlp')"></td></tr>);
     }
-    print "</tr></table>";
+    print "</table>";
 }
 
 # from (date_max, date_min) interval, returns a string of full/partial date "yyyy[-mm[-dd[ HH[:MM[:SS]]]]]"
@@ -398,7 +404,7 @@ sub extract_type {
     # extraction must fit "type(fmt):default", "type", "type(fmt)", or "type:default" (default may contain parenthesis, e.g. formulas)
     my ($a,$default) = split (/:/, $val);
     my ($type, $fmt) = $a =~ /^([^(]+)(?:\(([^)]*)\))?$/;
-    if ($type eq "udate") {
+    if ($type eq "datetime") {
          $fmt = "hm" if ($fmt eq "");
     } elsif ($fmt eq "") {
         $fmt = 5;

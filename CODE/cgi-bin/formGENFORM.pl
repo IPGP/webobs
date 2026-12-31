@@ -214,7 +214,7 @@ if ($action eq 'save') {
     push(@fields, map { sprintf("input%02d", $_) } (1..$max_inputs));
     foreach (@fields) {
         my $type = $_ eq "edate" || $_ eq "sdate" ? $_ : $FORM{uc($_."_TYPE")};
-        if ($type =~ /^(geoloc|datetime|udate|edate|sdate)/) {
+        if ($type =~ /^(geoloc|datetime|edate|sdate)/) {
             my @values;
             my @columns;
             my $table_input;
@@ -224,7 +224,7 @@ if ($action eq 'save') {
                 push(@values, ($cgi->param($_."_elevation"), $cgi->param($_."_elevation_error")));
                 $table_input = $table_geoloc;
                 @columns = @columns_geoloc;
-            } elsif ($type =~ /^(datetime|udate|edate|sdate)/) {
+            } elsif ($type =~ /^(datetime|edate|sdate)/) {
                 push(@values, (datetime2maxmin(get_date_input($_))));
                 my $yce_max = defined $cgi->param($_."_yce") ? $cgi->param($_."_yce") : "";
                 my $yce_min = defined $cgi->param($_."_yce_min") ? $cgi->param($_."_yce_min") : "";
@@ -916,7 +916,7 @@ foreach (@columns) {
                 my $field = lc($Field);
                 my $input_id = ( $action eq "new" ? $temp_dir : uc($form."/record".$id) )."/".$Field;
                 my ($fmt, $default) = extract_type($type);
-                if ($action ne 'edit' && $default ne "" && !($type =~ /^(datetime|udate)/)) {
+                if ($action ne 'edit' && $default ne "" && !($type =~ /^datetime/)) {
                     $prev_inputs{$field} = $default;
                 }
                 my $txt = "<B>$name</B>".($unit ne "" ? " ($unit)":"");
@@ -1062,8 +1062,8 @@ foreach (@columns) {
                     print "</fieldset>" if (!$row);
                     print qq(<input type="hidden" name="$field">);
 
-                # --- INPUT type 'udate'
-                } elsif ($field =~ /^input/ && $type =~ /^(datetime|udate)/) {
+                # --- INPUT type 'datetime'
+                } elsif ($field =~ /^input/ && $type =~ /^datetime/) {
                     my @uvals;
                     if ($prev_inputs{$field}) {
                         my $colnames = join(', ', @columns_udate);
@@ -1164,7 +1164,7 @@ sub htmlMsgNotOK {
     print "Update FAILED !\n $_[0] \n";
 }
 
-# --- returm a date string from a form input of type datetime|udate
+# --- returm a date string from a form input of type datetime
 sub get_date_input {
     my $in = shift;
     my @date;

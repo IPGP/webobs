@@ -44,7 +44,7 @@ DATETIME_FORMAT|hm
 # if YES, use start and end date/time for each record
 STARTING_DATE|YES
 
-# universal dates (years current era) allowed in date edit/display (not functionnal)
+# universal dates (years Common Era) allowed for record date edit/display (experimental)
 UDATE|NO
 
 # may contain any +GID and/or UID list (comma separated)
@@ -109,8 +109,8 @@ INPUT08_TYPE|datetime(ymd)
 INPUT09_NAME|Geographic coordinates
 INPUT09_TYPE|geoloc
 
-INPUT10_NAME|Universal date
-INPUT10_TYPE|udate(HMS)
+INPUT10_NAME|Years Common Era
+INPUT10_TYPE|datetime(yce)
 
 # --- Constants
 CONST01_NAME|A constant

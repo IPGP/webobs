@@ -714,8 +714,8 @@ for (my $j = 0; $j <= $#rows; $j++) {
                     my $tmp = join("$dlm", map { $gvals[$_] } (0, 2, 4, 1, 3, 5));
                     $csvTxt .= $tmp.$dlm;
                 }
-                # --- input type = datetime|udate
-                elsif ($FORM{$Field."_TYPE"} =~ /^(datetime|udate)/) {
+                # --- input type = datetime
+                elsif ($FORM{$Field."_TYPE"} =~ /^datetime/) {
                     my $dbh = connectDbForms($formDB);
                     my @uvals = map { "" } @columns_udate;
                     if ($fields{$field}) {

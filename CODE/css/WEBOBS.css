@@ -967,6 +967,7 @@ tr.tableSplit td{
 }
 
 td.udateRow {
+    text-align: right;
     white-space: nowrap;
     border: none;
 }
