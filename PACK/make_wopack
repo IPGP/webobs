@@ -11,7 +11,7 @@
 #
 # Author: Francois Beauducel <beauducel@ipgp.fr>
 # Created: 2024-03-14
-# Updated: 2026-11-19
+# Updated: 2026-12-14
 
 SCRIPT_DIR="$( cd -- "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
 PWD=$(pwd)
@@ -41,8 +41,8 @@ then
 	export LANG=fr_FR.iso88591
 	export LC_ALL=fr_FR.iso88591
 	cd "$SCRIPT_DIR/../CODE/matlab"
-	make arch=64 $MCC_OPT
-	make arch=32 $MCC_OPT
+	sudo -u wo make arch=64 $MCC_OPT
+	sudo -u wo make arch=32 $MCC_OPT
 	cd "$PWD"
 fi
 
@@ -58,7 +58,6 @@ ver=$(grep '\\newcommand{\\release}{' $SCRIPT_DIR/../DOC/user-manual/$fman | sed
 if ask "--> Compile LaTeX documentation (v$ver) [y/N]" "n"
 then
 	cd "$SCRIPT_DIR/../DOC/user-manual"
-	echo -n "    The current doc release is '$ver'. "
 	if [[ $RELEASE_VERSION != "" && $ver != $RELEASE_VERSION ]]
 	then
 		if ask "Update with '$RELEASE_VERSION' [y/N]" "n"
